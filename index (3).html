@@ -984,9 +984,9 @@
         ]),
       };
 
-      // Bookmarklet wrapper template (supports both Base64 and raw HTML, Trusted Types fallback, and error reporting)
+      // Bookmarklet wrapper template (supports Base64, raw HTML, markdown-fenced HTML, cache bypass, Trusted Types fallback, and error reporting)
       const BOOKMARKLET_TEMPLATE =
-        "javascript:(function(){fetch('RAW-GITHUB-URL').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(t=>{var s=t.trim(),html=s;if(s.charCodeAt(0)!==60&&s.charCodeAt(1)!==60){var bin=atob(s),len=bin.length,bytes=new Uint8Array(len);for(var i=0;i<len;i++){bytes[i]=bin.charCodeAt(i);}html=new TextDecoder('utf-8').decode(bytes);}try{if(document.body)document.body.textContent='';}catch(e){}var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:2147483647;background:#000';(document.body||document.documentElement).appendChild(iframe);try{var doc=iframe.contentWindow.document;doc.open();doc.write(html);doc.close();}catch(e){iframe.src=URL.createObjectURL(new Blob([html],{type:'text/html'}));}}).catch(e=>alert('Bookmarklet error: '+e));})();";
+        "javascript:(function(){fetch('RAW-GITHUB-URL',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(t=>{var s=t.trim(),html=s;if(s.charCodeAt(0)!==60&&s.charCodeAt(1)!==60){var lo=s.slice(0,2000).toLowerCase(),i=lo.indexOf('<!doctype');if(i<0)i=lo.indexOf('<html');if(i>=0){var j=s.lastIndexOf('</html>');if(j<0)j=s.lastIndexOf('</HTML>');html=j>i?s.slice(i,j+7):s.slice(i);}else{var bin=atob(s),len=bin.length,bytes=new Uint8Array(len);for(var k=0;k<len;k++){bytes[k]=bin.charCodeAt(k);}html=new TextDecoder('utf-8').decode(bytes);}}try{if(document.body)document.body.textContent='';}catch(e){}var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:2147483647;background:#000';(document.body||document.documentElement).appendChild(iframe);try{var doc=iframe.contentWindow.document;doc.open();doc.write(html);doc.close();}catch(e){iframe.src=URL.createObjectURL(new Blob([html],{type:'text/html'}));}}).catch(e=>alert('Bookmarklet error: '+e));})();";
 
       // State
       let currentPath = '';
@@ -1687,5 +1687,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6101d659a583eb9',t:'MTc5NTc3MTgzMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6101d659a583eb9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
