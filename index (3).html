@@ -563,3 +563,1129 @@
     .modal-raw-url {
       display: inline-flex;
       align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .modal-raw-url:hover {
+      color: var(--accent);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-hover);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+    }
+
+    .modal-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 40px 16px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .modal-error {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #fecaca;
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .code-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .select-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .select-link:hover {
+      text-decoration: underline;
+    }
+
+    .code-box {
+      width: 100%;
+      height: 156px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: #dbe4f8;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      word-break: break-all;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .code-box:focus {
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .modal-actions .btn-primary {
+      flex: 1 1 200px;
+    }
+
+    .google-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .google-note.page-note {
+      margin-bottom: 18px;
+    }
+
+    .google-note.modal-note {
+      margin-top: 14px;
+      font-size: 0.84rem;
+    }
+
+    .google-note svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    .google-note strong {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .google-note a {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .google-note a:hover {
+      color: #fff;
+    }
+
+    .modal-hint {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .modal-hint svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--text-secondary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 1200;
+      transform: translate(-50%, 16px);
+      background: var(--surface-active);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 20px 14px 48px;
+      }
+
+      .brand-text h1 {
+        font-size: 1.28rem;
+      }
+
+      .directory-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-header, .modal-body {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .modal-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Bookmarklet Directory</h1>
+          <a id="repoLink" class="repo-link" href="https://github.com/ToasterGG/bookmarklet-directory/tree/main" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+            </svg>
+            <span id="repoSlug">ToasterGG/bookmarklet-directory</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span id="countPill" class="count-pill">Loading...</span>
+      </div>
+    </header>
+
+    <div class="google-note page-note" role="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span><strong>Note: Bookmarklets must be run on <a href="https://www.google.com" target="_blank" rel="noopener noreferrer">google.com</a> or else they will not work as intended / will not work.</strong></span>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Filter bookmarklets by name..."
+          autocomplete="off"
+          aria-label="Filter bookmarklets by name"
+        >
+        <span class="search-kbd" aria-hidden="true">/</span>
+      </div>
+
+      <button id="refreshBtn" class="btn" type="button" title="Reload files from GitHub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+
+    <nav id="breadcrumbs" class="breadcrumbs" aria-label="Directory path"></nav>
+
+    <main id="contentArea" aria-live="polite"></main>
+  </div>
+
+  <!-- Bookmarklet Menu Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="modalTitle" class="modal-title">Bookmarklet</h2>
+          <a id="modalRawUrl" class="modal-raw-url hidden" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="modalLoading" class="modal-loading hidden">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Fetching raw URL from directory...</span>
+        </div>
+
+        <div id="modalError" class="modal-error hidden">
+          <span id="modalErrorText"></span>
+          <div>
+            <button id="modalRetryBtn" class="btn btn-ghost" type="button">Try Again</button>
+          </div>
+        </div>
+
+        <div id="modalContent" class="hidden">
+          <div class="code-label-row">
+            <label for="codeBox" class="code-label">Bookmarklet Code</label>
+            <button id="selectAllBtn" class="select-link" type="button">Select all</button>
+          </div>
+          <textarea id="codeBox" class="code-box" readonly spellcheck="false"></textarea>
+
+          <div class="modal-actions">
+            <button id="copyBtn" class="btn btn-primary" type="button">
+              <svg id="copyIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg id="checkIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span id="copyBtnLabel">Copy to Clipboard</span>
+            </button>
+
+            <a id="dragLink" class="btn btn-drag" href="#" draggable="true" title="Drag this button onto your browser's bookmarks bar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span id="dragLinkLabel">Drag to Bookmarks</span>
+            </a>
+          </div>
+
+          <div class="google-note modal-note" role="note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span><strong>Note: This bookmarklet must be run on <a href="https://www.google.com" target="_blank" rel="noopener noreferrer">google.com</a> or else it will not work as intended / will not work.</strong></span>
+          </div>
+
+          <div class="modal-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span>Click <strong>Copy to Clipboard</strong> and paste the code into a new bookmark's URL field, or drag the bookmark button straight onto your bookmarks bar.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Repository configuration
+      const CONFIG = {
+        owner: 'ToasterGG',
+        repo: 'bookmarklet-directory',
+        branch: 'main',
+        cacheTtlMs: 30 * 1000,
+        ignoredFiles: new Set([
+          'readme.md',
+          'license',
+          'license.md',
+          'license.txt',
+          'index.html',
+          'cname',
+        ]),
+      };
+
+      // Bookmarklet wrapper template (supports both Base64 and raw HTML, Trusted Types fallback, and error reporting)
+      const BOOKMARKLET_TEMPLATE =
+        "javascript:(function(){fetch('RAW-GITHUB-URL').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(t=>{var s=t.trim(),html=s;if(s.charCodeAt(0)!==60&&s.charCodeAt(1)!==60){var bin=atob(s),len=bin.length,bytes=new Uint8Array(len);for(var i=0;i<len;i++){bytes[i]=bin.charCodeAt(i);}html=new TextDecoder('utf-8').decode(bytes);}try{if(document.body)document.body.textContent='';}catch(e){}var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:2147483647;background:#000';(document.body||document.documentElement).appendChild(iframe);try{var doc=iframe.contentWindow.document;doc.open();doc.write(html);doc.close();}catch(e){iframe.src=URL.createObjectURL(new Blob([html],{type:'text/html'}));}}).catch(e=>alert('Bookmarklet error: '+e));})();";
+
+      // State
+      let currentPath = '';
+      let currentItems = [];
+      let activeItem = null;
+      let activeModalRequestId = 0;
+      let copyResetTimer = null;
+      let toastTimer = null;
+      let lastFocusedElement = null;
+
+      const directoryCache = new Map();
+      const resolvedUrlCache = new Map();
+
+      // DOM elements
+      const contentArea = document.getElementById('contentArea');
+      const countPill = document.getElementById('countPill');
+      const searchInput = document.getElementById('searchInput');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const breadcrumbsEl = document.getElementById('breadcrumbs');
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalRawUrl = document.getElementById('modalRawUrl');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const modalLoading = document.getElementById('modalLoading');
+      const modalError = document.getElementById('modalError');
+      const modalErrorText = document.getElementById('modalErrorText');
+      const modalRetryBtn = document.getElementById('modalRetryBtn');
+      const modalContent = document.getElementById('modalContent');
+      const codeBox = document.getElementById('codeBox');
+      const selectAllBtn = document.getElementById('selectAllBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const copyIcon = document.getElementById('copyIcon');
+      const checkIcon = document.getElementById('checkIcon');
+      const copyBtnLabel = document.getElementById('copyBtnLabel');
+      const dragLink = document.getElementById('dragLink');
+      const dragLinkLabel = document.getElementById('dragLinkLabel');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      function buildContentsApiUrl(dirPath) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const encoded = clean
+          ? '/' + clean.split('/').map(encodeURIComponent).join('/')
+          : '';
+        return `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents${encoded}?ref=${encodeURIComponent(CONFIG.branch)}`;
+      }
+
+      function buildFallbackRawUrl(itemPath) {
+        const encoded = itemPath.split('/').map(encodeURIComponent).join('/');
+        return `https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/${encodeURIComponent(CONFIG.branch)}/${encoded}`;
+      }
+
+      function normalizeGitHubUrl(url) {
+        const blobMatch = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i);
+        if (blobMatch) {
+          return `https://raw.githubusercontent.com/${blobMatch[1]}/${blobMatch[2]}/${blobMatch[3]}`;
+        }
+        return url;
+      }
+
+      function buildBookmarkletCode(rawUrl) {
+        const safeUrl = rawUrl.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return BOOKMARKLET_TEMPLATE.replace('RAW-GITHUB-URL', () => safeUrl);
+      }
+
+      function shouldIncludeEntry(entry) {
+        if (!entry || !entry.name) return false;
+        if (entry.name.startsWith('.')) return false;
+        if (entry.type === 'file' && CONFIG.ignoredFiles.has(entry.name.toLowerCase())) {
+          return false;
+        }
+        return entry.type === 'file' || entry.type === 'dir';
+      }
+
+      function readSessionCache(key) {
+        try {
+          const raw = sessionStorage.getItem('bm_dir_' + key);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts > CONFIG.cacheTtlMs) return null;
+          return parsed.data;
+        } catch {
+          return null;
+        }
+      }
+
+      function writeSessionCache(key, data) {
+        try {
+          sessionStorage.setItem('bm_dir_' + key, JSON.stringify({ ts: Date.now(), data }));
+        } catch {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      function buildJsDelivrTreeUrl() {
+        return `https://data.jsdelivr.com/v1/packages/gh/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}@${encodeURIComponent(CONFIG.branch)}`;
+      }
+
+      function buildJsDelivrFileUrl(itemPath) {
+        const encoded = itemPath.split('/').map(encodeURIComponent).join('/');
+        return `https://cdn.jsdelivr.net/gh/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}@${encodeURIComponent(CONFIG.branch)}/${encoded}`;
+      }
+
+      function sortEntries(items) {
+        return items
+          .filter(shouldIncludeEntry)
+          .sort((a, b) => {
+            if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+            return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+          });
+      }
+
+      async function fetchDirectoryViaJsDelivr(dirPath, bypassCache = false) {
+        const res = await fetch(buildJsDelivrTreeUrl(), {
+          cache: bypassCache ? 'no-store' : 'default',
+        });
+        if (!res.ok) {
+          throw new Error(`Fallback mirror returned HTTP ${res.status}.`);
+        }
+
+        const data = await res.json();
+        let nodes = Array.isArray(data && data.files) ? data.files : [];
+
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        if (clean) {
+          for (const segment of clean.split('/')) {
+            const dirNode = nodes.find((n) => n.type === 'directory' && n.name === segment);
+            if (!dirNode || !Array.isArray(dirNode.files)) {
+              throw new Error(`Directory "${dirPath}" was not found.`);
+            }
+            nodes = dirNode.files;
+          }
+        }
+
+        const mapped = nodes.map((node) => {
+          const itemPath = clean ? `${clean}/${node.name}` : node.name;
+          const isDir = node.type === 'directory';
+          return {
+            name: node.name,
+            path: itemPath,
+            type: isDir ? 'dir' : 'file',
+            download_url: isDir ? null : buildFallbackRawUrl(itemPath),
+          };
+        });
+
+        return sortEntries(mapped);
+      }
+
+      async function fetchDirectory(dirPath, bypassCache = false) {
+        const cacheKey = `${CONFIG.owner}/${CONFIG.repo}@${CONFIG.branch}/${dirPath}`;
+        if (!bypassCache) {
+          if (directoryCache.has(cacheKey)) {
+            return directoryCache.get(cacheKey);
+          }
+          const stored = readSessionCache(cacheKey);
+          if (stored) {
+            directoryCache.set(cacheKey, stored);
+            return stored;
+          }
+        }
+
+        let primaryError = null;
+        try {
+          const res = await fetch(buildContentsApiUrl(dirPath), {
+            headers: { Accept: 'application/vnd.github+json' },
+            cache: bypassCache ? 'no-store' : 'default',
+          });
+
+          if (res.ok) {
+            const payload = await res.json();
+            if (!Array.isArray(payload)) {
+              throw new Error('Unexpected response from GitHub Contents API.');
+            }
+            const items = sortEntries(payload);
+            directoryCache.set(cacheKey, items);
+            writeSessionCache(cacheKey, items);
+            return items;
+          }
+
+          if (res.status === 404) {
+            throw new Error(`Directory "${dirPath || '/'}" was not found in ${CONFIG.owner}/${CONFIG.repo}.`);
+          }
+
+          if (res.status === 403 && res.headers.get('X-RateLimit-Remaining') === '0') {
+            const resetEpoch = Number(res.headers.get('X-RateLimit-Reset')) * 1000;
+            const resetTime = resetEpoch ? new Date(resetEpoch).toLocaleTimeString() : 'soon';
+            primaryError = new Error(`GitHub API rate limit reached (resets ${resetTime}).`);
+          } else {
+            primaryError = new Error(`GitHub returned HTTP ${res.status}.`);
+          }
+        } catch (err) {
+          primaryError = err;
+        }
+
+        // Fallback to jsDelivr's GitHub file index (avoids GitHub's 60 req/hr unauthenticated IP rate limit)
+        try {
+          const items = await fetchDirectoryViaJsDelivr(dirPath, bypassCache);
+          directoryCache.set(cacheKey, items);
+          writeSessionCache(cacheKey, items);
+          return items;
+        } catch {
+          throw primaryError || new Error('Unable to reach GitHub or fallback mirror.');
+        }
+      }
+
+      async function resolveFileRawUrl(item, bypassCache = false) {
+        if (!bypassCache && resolvedUrlCache.has(item.path)) {
+          return resolvedUrlCache.get(item.path);
+        }
+
+        const fileDownloadUrl = item.download_url || buildFallbackRawUrl(item.path);
+        let text = null;
+        let lastStatus = null;
+
+        const candidateUrls = [fileDownloadUrl, buildJsDelivrFileUrl(item.path)];
+        for (const url of candidateUrls) {
+          try {
+            const res = await fetch(url, {
+              cache: bypassCache ? 'no-store' : 'default',
+            });
+            if (res.ok) {
+              text = (await res.text()).trim();
+              break;
+            }
+            lastStatus = res.status;
+          } catch {
+            // Try next candidate URL
+          }
+        }
+
+        if (text === null) {
+          throw new Error(
+            lastStatus
+              ? `Could not read "${item.name}" from GitHub (HTTP ${lastStatus}).`
+              : `Network error while reading "${item.name}".`
+          );
+        }
+
+        const firstLine = text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .find(Boolean) || '';
+
+        let rawUrl;
+        if (/^https?:\/\/\S+$/i.test(firstLine)) {
+          // Standard bookmarklet-directory entry: file contains the raw GitHub URL
+          rawUrl = normalizeGitHubUrl(firstLine);
+        } else {
+          // Fallback if a file stores base64 directly instead of a URL pointer
+          rawUrl = fileDownloadUrl;
+        }
+
+        resolvedUrlCache.set(item.path, rawUrl);
+        return rawUrl;
+      }
+
+      function createSvg(paths, size = 18) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', String(size));
+        svg.setAttribute('height', String(size));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        for (const [tag, attrs] of paths) {
+          const el = document.createElementNS(ns, tag);
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, v);
+          }
+          svg.appendChild(el);
+        }
+        return svg;
+      }
+
+      function renderBreadcrumbs() {
+        breadcrumbsEl.replaceChildren();
+        if (!currentPath) {
+          breadcrumbsEl.classList.remove('visible');
+          return;
+        }
+
+        breadcrumbsEl.classList.add('visible');
+
+        const rootBtn = document.createElement('button');
+        rootBtn.type = 'button';
+        rootBtn.className = 'crumb-btn';
+        rootBtn.textContent = 'main';
+        rootBtn.addEventListener('click', () => loadDirectory(''));
+        breadcrumbsEl.appendChild(rootBtn);
+
+        const parts = currentPath.split('/').filter(Boolean);
+        let acc = '';
+        parts.forEach((part, idx) => {
+          const sep = document.createElement('span');
+          sep.className = 'crumb-sep';
+          sep.textContent = '/';
+          breadcrumbsEl.appendChild(sep);
+
+          acc = acc ? `${acc}/${part}` : part;
+          if (idx === parts.length - 1) {
+            const span = document.createElement('span');
+            span.className = 'crumb-current';
+            span.textContent = part;
+            breadcrumbsEl.appendChild(span);
+          } else {
+            const targetPath = acc;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'crumb-btn';
+            btn.textContent = part;
+            btn.addEventListener('click', () => loadDirectory(targetPath));
+            breadcrumbsEl.appendChild(btn);
+          }
+        });
+      }
+
+      function renderLoadingSkeleton() {
+        const grid = document.createElement('div');
+        grid.className = 'directory-grid';
+        for (let i = 0; i < 6; i++) {
+          const card = document.createElement('div');
+          card.className = 'skeleton-card';
+          grid.appendChild(card);
+        }
+        contentArea.replaceChildren(grid);
+        countPill.textContent = 'Loading...';
+      }
+
+      function renderErrorState(message) {
+        const panel = document.createElement('div');
+        panel.className = 'state-panel error';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'state-icon';
+        iconWrap.appendChild(createSvg([
+          ['circle', { cx: '12', cy: '12', r: '10' }],
+          ['line', { x1: '12', y1: '8', x2: '12', y2: '12' }],
+          ['line', { x1: '12', y1: '16', x2: '12.01', y2: '16' }],
+        ], 22));
+
+        const title = document.createElement('div');
+        title.className = 'state-title';
+        title.textContent = 'Unable to load directory';
+
+        const desc = document.createElement('p');
+        desc.className = 'state-desc';
+        desc.textContent = message;
+
+        const actions = document.createElement('div');
+        actions.className = 'state-actions';
+
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-primary';
+        retry.textContent = 'Retry';
+        retry.addEventListener('click', () => loadDirectory(currentPath, true));
+
+        const openRepo = document.createElement('a');
+        openRepo.className = 'btn btn-ghost';
+        openRepo.href = `https://github.com/${CONFIG.owner}/${CONFIG.repo}/tree/${CONFIG.branch}`;
+        openRepo.target = '_blank';
+        openRepo.rel = 'noopener noreferrer';
+        openRepo.textContent = 'Open on GitHub';
+
+        actions.append(retry, openRepo);
+        panel.append(iconWrap, title, desc, actions);
+        contentArea.replaceChildren(panel);
+        countPill.textContent = 'Offline';
+      }
+
+      function renderDirectoryList() {
+        const query = searchInput.value.trim().toLowerCase();
+        const filtered = query
+          ? currentItems.filter((item) => item.name.toLowerCase().includes(query))
+          : currentItems;
+
+        const totalFiles = currentItems.filter((i) => i.type === 'file').length;
+        const totalDirs = currentItems.filter((i) => i.type === 'dir').length;
+        if (query) {
+          countPill.textContent = `${filtered.length} of ${currentItems.length} shown`;
+        } else if (totalDirs > 0) {
+          countPill.textContent = `${totalFiles} ${totalFiles === 1 ? 'bookmarklet' : 'bookmarklets'}, ${totalDirs} ${totalDirs === 1 ? 'folder' : 'folders'}`;
+        } else {
+          countPill.textContent = `${totalFiles} ${totalFiles === 1 ? 'bookmarklet' : 'bookmarklets'}`;
+        }
+
+        if (filtered.length === 0) {
+          const panel = document.createElement('div');
+          panel.className = 'state-panel';
+
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'state-icon';
+          iconWrap.appendChild(createSvg([
+            ['path', { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' }],
+          ], 22));
+
+          const title = document.createElement('div');
+          title.className = 'state-title';
+          title.textContent = query ? 'No matching files' : 'No bookmarklets found';
+
+          const desc = document.createElement('p');
+          desc.className = 'state-desc';
+          desc.textContent = query
+            ? `No files in this folder match "${searchInput.value.trim()}".`
+            : 'This folder does not contain any bookmarklet files yet.';
+
+          panel.append(iconWrap, title, desc);
+
+          if (query) {
+            const actions = document.createElement('div');
+            actions.className = 'state-actions';
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'btn';
+            clearBtn.textContent = 'Clear filter';
+            clearBtn.addEventListener('click', () => {
+              searchInput.value = '';
+              renderDirectoryList();
+              searchInput.focus();
+            });
+            actions.appendChild(clearBtn);
+            panel.appendChild(actions);
+          }
+
+          contentArea.replaceChildren(panel);
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'directory-grid';
+
+        for (const item of filtered) {
+          const isDir = item.type === 'dir';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isDir ? 'item-card is-dir' : 'item-card';
+
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'item-icon';
+          if (isDir) {
+            iconWrap.appendChild(createSvg([
+              ['path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }],
+            ], 20));
+          } else {
+            iconWrap.appendChild(createSvg([
+              ['path', { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' }],
+            ], 19));
+          }
+
+          const body = document.createElement('div');
+          body.className = 'item-body';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'item-name';
+          nameEl.textContent = item.name;
+          nameEl.title = item.name;
+
+          const subEl = document.createElement('div');
+          subEl.className = 'item-sub';
+          subEl.textContent = isDir ? 'Open folder' : 'Click to get bookmarklet';
+
+          body.append(nameEl, subEl);
+
+          const chevron = document.createElement('span');
+          chevron.className = 'item-chevron';
+          chevron.appendChild(createSvg([
+            ['polyline', { points: '9 18 15 12 9 6' }],
+          ], 17));
+
+          btn.append(iconWrap, body, chevron);
+          btn.addEventListener('click', () => {
+            if (isDir) {
+              loadDirectory(item.path);
+            } else {
+              openBookmarkletModal(item);
+            }
+          });
+
+          grid.appendChild(btn);
+        }
+
+        contentArea.replaceChildren(grid);
+      }
+
+      async function loadDirectory(dirPath = '', bypassCache = false) {
+        currentPath = dirPath;
+        renderBreadcrumbs();
+        renderLoadingSkeleton();
+        refreshBtn.classList.add('spinning');
+        refreshBtn.disabled = true;
+
+        try {
+          if (bypassCache) {
+            resolvedUrlCache.clear();
+          }
+          currentItems = await fetchDirectory(dirPath, bypassCache);
+          renderDirectoryList();
+        } catch (err) {
+          const message = err && err.message
+            ? err.message
+            : 'Network error while contacting GitHub.';
+          renderErrorState(message);
+        } finally {
+          refreshBtn.classList.remove('spinning');
+          refreshBtn.disabled = false;
+        }
+      }
+
+      function resetCopyButtonState() {
+        clearTimeout(copyResetTimer);
+        copyBtn.classList.remove('copied');
+        copyIcon.classList.remove('hidden');
+        checkIcon.classList.add('hidden');
+        copyBtnLabel.textContent = 'Copy to Clipboard';
+      }
+
+      async function openBookmarkletModal(item, bypassCache = false) {
+        activeItem = item;
+        const requestId = ++activeModalRequestId;
+
+        if (!modalBackdrop.classList.contains('open')) {
+          lastFocusedElement = document.activeElement;
+        }
+
+        resetCopyButtonState();
+        modalTitle.textContent = item.name;
+        modalRawUrl.classList.add('hidden');
+        modalRawUrl.textContent = '';
+        modalRawUrl.removeAttribute('href');
+
+        modalLoading.classList.remove('hidden');
+        modalError.classList.add('hidden');
+        modalContent.classList.add('hidden');
+
+        modalBackdrop.classList.add('open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        modalCloseBtn.focus();
+
+        try {
+          const rawUrl = await resolveFileRawUrl(item, bypassCache);
+          if (requestId !== activeModalRequestId) return;
+
+          const bookmarkletCode = buildBookmarkletCode(rawUrl);
+
+          codeBox.value = bookmarkletCode;
+          modalRawUrl.textContent = rawUrl;
+          modalRawUrl.title = rawUrl;
+          modalRawUrl.href = rawUrl;
+          modalRawUrl.classList.remove('hidden');
+
+          dragLink.href = bookmarkletCode;
+          dragLinkLabel.textContent = item.name;
+
+          modalLoading.classList.add('hidden');
+          modalContent.classList.remove('hidden');
+          copyBtn.focus();
+        } catch (err) {
+          if (requestId !== activeModalRequestId) return;
+          modalLoading.classList.add('hidden');
+          modalErrorText.textContent = err && err.message
+            ? err.message
+            : 'Failed to load this bookmarklet.';
+          modalError.classList.remove('hidden');
+        }
+      }
+
+      function closeModal() {
+        activeModalRequestId++;
+        activeItem = null;
+        modalBackdrop.classList.remove('open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        resetCopyButtonState();
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+          lastFocusedElement.focus();
+        }
+      }
+
+      async function copyBookmarkletToClipboard() {
+        const text = codeBox.value;
+        if (!text) return;
+
+        let copied = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          try {
+            codeBox.focus();
+            codeBox.select();
+            codeBox.setSelectionRange(0, text.length);
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (copied) {
+          copyBtn.classList.add('copied');
+          copyIcon.classList.add('hidden');
+          checkIcon.classList.remove('hidden');
+          copyBtnLabel.textContent = 'Copied!';
+          showToast(`Copied "${activeItem ? activeItem.name : 'bookmarklet'}" to clipboard`);
+
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(resetCopyButtonState, 2200);
+        } else {
+          codeBox.focus();
+          codeBox.select();
+          showToast('Code selected — press Ctrl+C (or Cmd+C) to copy');
+        }
+      }
+
+      // Event listeners
+      searchInput.addEventListener('input', renderDirectoryList);
+
+      refreshBtn.addEventListener('click', () => {
+        loadDirectory(currentPath, true);
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          closeModal();
+        }
+      });
+
+      modalRetryBtn.addEventListener('click', () => {
+        if (activeItem) {
+          openBookmarkletModal(activeItem, true);
+        }
+      });
+
+      selectAllBtn.addEventListener('click', () => {
+        codeBox.focus();
+        codeBox.select();
+        codeBox.setSelectionRange(0, codeBox.value.length);
+      });
+
+      codeBox.addEventListener('click', () => {
+        if (codeBox.selectionStart === codeBox.selectionEnd) {
+          codeBox.select();
+        }
+      });
+
+      copyBtn.addEventListener('click', copyBookmarkletToClipboard);
+
+      dragLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('Drag this button to your bookmarks bar, or click Copy to Clipboard.');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (modalBackdrop.classList.contains('open')) {
+            closeModal();
+          } else if (document.activeElement === searchInput && searchInput.value) {
+            searchInput.value = '';
+            renderDirectoryList();
+          }
+        } else if (
+          e.key === '/' &&
+          !modalBackdrop.classList.contains('open') &&
+          document.activeElement !== searchInput &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey
+        ) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // Initial load
+      loadDirectory('');
+    })();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6101d659a583eb9',t:'MTc5NTc3MTgzMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6101d659a583eb9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
