@@ -133,6 +133,37 @@
       white-space: nowrap;
     }
 
+    /* Data-source notice (mirror / snapshot fallback) */
+    .source-note {
+      display: none;
+      align-items: flex-start;
+      gap: 9px;
+      margin: -6px 0 18px;
+      padding: 10px 13px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .source-note.visible {
+      display: flex;
+    }
+
+    .source-note.is-warning {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: #e8d79a;
+    }
+
+    .source-note svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: var(--accent);
+    }
+
     /* Toolbar */
     .toolbar {
       display: flex;
@@ -881,6 +912,15 @@
 
     <nav id="breadcrumbs" class="breadcrumbs" aria-label="Directory path"></nav>
 
+    <div id="sourceNote" class="source-note" role="status" aria-live="polite">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <span id="sourceNoteText"></span>
+    </div>
+
     <main id="contentArea" aria-live="polite"></main>
   </div>
 
@@ -974,6 +1014,7 @@
         repo: 'bookmarklet-directory',
         branch: 'main',
         cacheTtlMs: 30 * 1000,
+        fetchTimeoutMs: 10000,
         ignoredFiles: new Set([
           'readme.md',
           'license',
@@ -982,11 +1023,30 @@
           'index.html',
           'cname',
         ]),
+        // Bundled copy of the repo root, refreshed on 2026-11-30. It is only used when
+        // every live source is blocked (school networks often block api.github.com and
+        // cache file listings for hours), so the directory always shows every file.
+        snapshotTaken: '30 Nov 2026',
+        snapshot: [
+          'Chess',
+          'Games',
+          'Physics sandbox',
+          'World sim game',
+          'bookmarklet directory',
+          'cookieclicker',
+          'plane shooter game',
+          'sprout AI',
+          'tempo fast game',
+        ],
       };
 
-      // Bookmarklet wrapper template (Safari/iPad-safe, supports Base64, raw HTML, markdown-fenced HTML, cache bypass, Trusted Types fallback, and error reporting)
+      // Bookmarklet wrapper template.
+      // Tries raw.githubusercontent.com first, then the jsDelivr and githack CDNs, so a
+      // network that blocks raw.githubusercontent.com still loads the overlay. Decodes
+      // Base64, raw HTML, or markdown-fenced HTML, bypasses caches, falls back to a Blob
+      // URL under Trusted Types, and reports errors with alert().
       const BOOKMARKLET_TEMPLATE =
-        "javascript:(function(){fetch('RAW-GITHUB-URL',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(t=>{var s=t.trim(),html=s,lt=String.fromCharCode(60),gt=String.fromCharCode(62);if(s.charCodeAt(0)!==60&&s.charCodeAt(1)!==60){var lo=s.slice(0,2000).toLowerCase(),i=lo.indexOf(lt+'!doctype');if(i<0)i=lo.indexOf(lt+'html');if(i>=0){var j=s.lastIndexOf(lt+'/html'+gt);if(j<0)j=s.lastIndexOf(lt+'/HTML'+gt);html=j>i?s.slice(i,j+7):s.slice(i);}else{try{var bin=atob(s),len=bin.length,bytes=new Uint8Array(len);for(var k=0;k<len;k++){bytes[k]=bin.charCodeAt(k);}html=new TextDecoder('utf-8').decode(bytes);}catch(e){}}}try{if(document.body)document.body.textContent='';}catch(e){}var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:2147483647;background:#000';(document.body||document.documentElement).appendChild(iframe);try{var doc=iframe.contentWindow.document;doc.open();doc.write(html);doc.close();}catch(e){iframe.src=URL.createObjectURL(new Blob([html],{type:'text/html'}));}}).catch(e=>alert('Bookmarklet error: '+e));})();";
+        "javascript:(function(){var u='RAW-GITHUB-URL',v=[u],p=u.split('/');if(p[2]==='raw.githubusercontent.com'){var o=p[3],r=p[4],b=null,k=0;if(p[5]==='refs'&&p[6]==='heads'){b=p[7];k=8;}else{b=p[5];k=6;}if(o&&r&&b){var q=p.slice(k).join('/');v.push('https://cdn.jsdelivr.net/gh/'+o+'/'+r+'@'+b+'/'+q);v.push('https://rawcdn.githack.com/'+o+'/'+r+'/'+b+'/'+q);}}function g(n){return fetch(v[n],{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).catch(function(e){if(n+1<v.length)return g(n+1);throw e;});}return g(0);})().then(function(t){var s=t.trim(),html=s,lt=String.fromCharCode(60),gt=String.fromCharCode(62);if(s.charCodeAt(0)!==60&&s.charCodeAt(1)!==60){var lo=s.slice(0,2000).toLowerCase(),i=lo.indexOf(lt+'!doctype');if(i<0)i=lo.indexOf(lt+'html');if(i>=0){var j=s.lastIndexOf(lt+'/html'+gt);if(j<0)j=s.lastIndexOf(lt+'/HTML'+gt);html=j>i?s.slice(i,j+7):s.slice(i);}else{try{var bin=atob(s),len=bin.length,bytes=new Uint8Array(len);for(var k=0;k<len;k++){bytes[k]=bin.charCodeAt(k);}html=new TextDecoder('utf-8').decode(bytes);}catch(e){}}}try{if(document.body)document.body.textContent='';}catch(e){}var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:2147483647;background:#000';(document.body||document.documentElement).appendChild(iframe);try{var doc=iframe.contentWindow.document;doc.open();doc.write(html);doc.close();}catch(e){iframe.src=URL.createObjectURL(new Blob([html],{type:'text/html'}));}}).catch(function(e){alert('Bookmarklet error: '+e);});";
 
       // State
       let currentPath = '';
@@ -996,6 +1056,7 @@
       let copyResetTimer = null;
       let toastTimer = null;
       let lastFocusedElement = null;
+      let lastSourceLabel = '';
 
       const directoryCache = new Map();
       const resolvedUrlCache = new Map();
@@ -1006,6 +1067,8 @@
       const searchInput = document.getElementById('searchInput');
       const refreshBtn = document.getElementById('refreshBtn');
       const breadcrumbsEl = document.getElementById('breadcrumbs');
+      const sourceNote = document.getElementById('sourceNote');
+      const sourceNoteText = document.getElementById('sourceNoteText');
 
       const modalBackdrop = document.getElementById('modalBackdrop');
       const modalTitle = document.getElementById('modalTitle');
@@ -1072,7 +1135,7 @@
 
       function readSessionCache(key) {
         try {
-          const raw = sessionStorage.getItem('bm_dir_' + key);
+          const raw = sessionStorage.getItem('bm_dir_v2_' + key);
           if (!raw) return null;
           const parsed = JSON.parse(raw);
           if (Date.now() - parsed.ts > CONFIG.cacheTtlMs) return null;
@@ -1084,7 +1147,7 @@
 
       function writeSessionCache(key, data) {
         try {
-          sessionStorage.setItem('bm_dir_' + key, JSON.stringify({ ts: Date.now(), data }));
+          sessionStorage.setItem('bm_dir_v2_' + key, JSON.stringify({ ts: Date.now(), data }));
         } catch {
           // Ignore storage quota / privacy mode errors
         }
@@ -1097,6 +1160,180 @@
       function buildJsDelivrFileUrl(itemPath) {
         const encoded = itemPath.split('/').map(encodeURIComponent).join('/');
         return `https://cdn.jsdelivr.net/gh/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}@${encodeURIComponent(CONFIG.branch)}/${encoded}`;
+      }
+
+      function buildGithackFileUrl(itemPath) {
+        const encoded = itemPath.split('/').map(encodeURIComponent).join('/');
+        return `https://rawcdn.githack.com/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}/${encodeURIComponent(CONFIG.branch)}/${encoded}`;
+      }
+
+      function buildUnghFilesUrl() {
+        return `https://ungh.cc/repos/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}/files/${encodeURIComponent(CONFIG.branch)}`;
+      }
+
+      // fetch() with a hard timeout: blocked school-network domains can otherwise hang
+      // for a minute or more before failing.
+      function fetchWithTimeout(url, options = {}) {
+        if (typeof AbortController === 'undefined') return fetch(url, options);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), CONFIG.fetchTimeoutMs);
+        return fetch(url, Object.assign({}, options, { signal: controller.signal })).then(
+          (res) => {
+            clearTimeout(timer);
+            return res;
+          },
+          (err) => {
+            clearTimeout(timer);
+            throw err;
+          }
+        );
+      }
+
+      // Resolves with the first fulfilled promise; rejects once every promise failed.
+      function firstSuccess(promises) {
+        return new Promise((resolve, reject) => {
+          let pending = promises.length;
+          const errors = [];
+          if (pending === 0) {
+            reject(new Error('No sources available.'));
+            return;
+          }
+          promises.forEach((promise) => {
+            Promise.resolve(promise).then(resolve, (err) => {
+              errors.push(err);
+              pending -= 1;
+              if (pending === 0) {
+                reject(errors[0] || new Error('All sources failed.'));
+              }
+            });
+          });
+        });
+      }
+
+      // Fallback listing via ungh.cc (a CORS-enabled GitHub read proxy that is usually not
+      // blocked by school filters and is never stale, unlike data.jsdelivr.com).
+      async function fetchDirectoryViaUngh(dirPath, bypassCache = false) {
+        const res = await fetchWithTimeout(buildUnghFilesUrl(), {
+          cache: bypassCache ? 'no-store' : 'default',
+        });
+        if (!res.ok) {
+          throw new Error(`ungh.cc mirror returned HTTP ${res.status}.`);
+        }
+
+        const data = await res.json();
+        const files = Array.isArray(data && data.files) ? data.files : [];
+
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const prefix = clean ? clean + '/' : '';
+        const children = new Map();
+
+        for (const file of files) {
+          if (!file || typeof file.path !== 'string' || !file.path.startsWith(prefix)) {
+            continue;
+          }
+          const rest = file.path.slice(prefix.length);
+          if (!rest) continue;
+
+          const slash = rest.indexOf('/');
+          const name = slash === -1 ? rest : rest.slice(0, slash);
+          const itemPath = prefix + name;
+          if (children.has(itemPath)) continue;
+
+          const isDir = slash !== -1;
+          children.set(itemPath, {
+            name,
+            path: itemPath,
+            type: isDir ? 'dir' : 'file',
+            download_url: isDir ? null : buildFallbackRawUrl(itemPath),
+          });
+        }
+
+        if (children.size === 0) {
+          throw new Error(`Directory "${dirPath || '/'}" was not found in ${CONFIG.owner}/${CONFIG.repo}.`);
+        }
+
+        return sortEntries(Array.from(children.values()));
+      }
+
+      // Last successful listing saved on this device (survives reloads and works offline,
+      // unlike sessionStorage). Lets the school iPad show a fresh list saved at home.
+      const LAST_GOOD_KEY = 'bm_last_good_v2';
+
+      function readLastGoodList() {
+        try {
+          const raw = localStorage.getItem(LAST_GOOD_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || parsed.repo !== `${CONFIG.owner}/${CONFIG.repo}@${CONFIG.branch}`) {
+            return null;
+          }
+          if (!Array.isArray(parsed.items) || parsed.items.length === 0) return null;
+          return parsed;
+        } catch {
+          return null;
+        }
+      }
+
+      function writeLastGoodList(items) {
+        try {
+          const files = items
+            .filter((item) => item.type === 'file')
+            .map((item) => ({ name: item.name, path: item.path, type: 'file' }));
+          if (files.length === 0) return;
+          localStorage.setItem(
+            LAST_GOOD_KEY,
+            JSON.stringify({
+              repo: `${CONFIG.owner}/${CONFIG.repo}@${CONFIG.branch}`,
+              savedAt: Date.now(),
+              items: files,
+            })
+          );
+        } catch {
+          // Storage unavailable (private mode / blocked) — the snapshot still covers us.
+        }
+      }
+
+      // Bundled copy of the repo root, used when every network source is blocked.
+      function buildSnapshotItems(dirPath) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        if (clean) return [];
+        return sortEntries(
+          CONFIG.snapshot.map((name) => ({
+            name,
+            path: name,
+            type: 'file',
+            download_url: buildFallbackRawUrl(name),
+          }))
+        );
+      }
+
+      // Union of whatever the stale mirror returned, the last good list saved on this
+      // device, and the bundled snapshot — so a filtered network can never hide files.
+      function mergeFallbackItems(items, dirPath) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const byPath = new Map((items || []).map((item) => [item.path, item]));
+
+        if (!clean) {
+          const lastGood = readLastGoodList();
+          const saved = lastGood ? lastGood.items : [];
+          for (const entry of saved) {
+            if (!byPath.has(entry.path)) {
+              byPath.set(entry.path, {
+                name: entry.name,
+                path: entry.path,
+                type: 'file',
+                download_url: buildFallbackRawUrl(entry.path),
+              });
+            }
+          }
+          for (const snapshotItem of buildSnapshotItems('')) {
+            if (!byPath.has(snapshotItem.path)) {
+              byPath.set(snapshotItem.path, snapshotItem);
+            }
+          }
+        }
+
+        return sortEntries(Array.from(byPath.values()));
       }
 
       function sortEntries(items) {
@@ -1157,48 +1394,97 @@
           }
         }
 
-        let primaryError = null;
+        // Two independent, always-fresh sources are raced in parallel: whichever answers
+        // first wins. School networks commonly block api.github.com (or share one IP that
+        // exhausts GitHub's 60 req/hr limit), which used to leave the page with no listing.
+        const freshSources = [
+          {
+            label: 'GitHub API',
+            task: (async () => {
+              const res = await fetchWithTimeout(buildContentsApiUrl(dirPath), {
+                headers: { Accept: 'application/vnd.github+json' },
+                cache: bypassCache ? 'no-store' : 'default',
+              });
+
+              if (!res.ok) {
+                if (res.status === 404) {
+                  throw new Error(`Directory "${dirPath || '/'}" was not found in ${CONFIG.owner}/${CONFIG.repo}.`);
+                }
+                if (res.status === 403 && res.headers.get('X-RateLimit-Remaining') === '0') {
+                  const resetEpoch = Number(res.headers.get('X-RateLimit-Reset')) * 1000;
+                  const resetTime = resetEpoch ? new Date(resetEpoch).toLocaleTimeString() : 'soon';
+                  throw new Error(`GitHub API rate limit reached (resets ${resetTime}).`);
+                }
+                throw new Error(`GitHub API returned HTTP ${res.status}.`);
+              }
+
+              const payload = await res.json();
+              if (!Array.isArray(payload)) {
+                throw new Error('Unexpected response from GitHub Contents API.');
+              }
+              return sortEntries(payload);
+            })(),
+          },
+          {
+            label: 'ungh.cc mirror',
+            task: fetchDirectoryViaUngh(dirPath, bypassCache),
+          },
+        ];
+
+        let items = null;
+        let sourceLabel = '';
+        const errors = [];
+
         try {
-          const res = await fetch(buildContentsApiUrl(dirPath), {
-            headers: { Accept: 'application/vnd.github+json' },
-            cache: bypassCache ? 'no-store' : 'default',
-          });
-
-          if (res.ok) {
-            const payload = await res.json();
-            if (!Array.isArray(payload)) {
-              throw new Error('Unexpected response from GitHub Contents API.');
-            }
-            const items = sortEntries(payload);
-            directoryCache.set(cacheKey, items);
-            writeSessionCache(cacheKey, items);
-            return items;
-          }
-
-          if (res.status === 404) {
-            throw new Error(`Directory "${dirPath || '/'}" was not found in ${CONFIG.owner}/${CONFIG.repo}.`);
-          }
-
-          if (res.status === 403 && res.headers.get('X-RateLimit-Remaining') === '0') {
-            const resetEpoch = Number(res.headers.get('X-RateLimit-Reset')) * 1000;
-            const resetTime = resetEpoch ? new Date(resetEpoch).toLocaleTimeString() : 'soon';
-            primaryError = new Error(`GitHub API rate limit reached (resets ${resetTime}).`);
-          } else {
-            primaryError = new Error(`GitHub returned HTTP ${res.status}.`);
-          }
+          const winner = await firstSuccess(
+            freshSources.map((source) =>
+              source.task.then((value) => ({ value, label: source.label }))
+            )
+          );
+          items = winner.value;
+          sourceLabel = winner.label;
         } catch (err) {
-          primaryError = err;
+          errors.push(err);
         }
 
-        // Fallback to jsDelivr's GitHub file index (avoids GitHub's 60 req/hr unauthenticated IP rate limit)
-        try {
-          const items = await fetchDirectoryViaJsDelivr(dirPath, bypassCache);
-          directoryCache.set(cacheKey, items);
-          writeSessionCache(cacheKey, items);
-          return items;
-        } catch {
-          throw primaryError || new Error('Unable to reach GitHub or fallback mirror.');
+        // Slow fallback: jsDelivr's file index (often cached for hours and can be stale,
+        // so it is always merged with the bundled snapshot below).
+        if (!items) {
+          try {
+            items = await fetchDirectoryViaJsDelivr(dirPath, bypassCache);
+            sourceLabel = 'jsDelivr index';
+          } catch (err) {
+            errors.push(err);
+          }
         }
+
+        // If no trustworthy, fresh source answered, fill in every known file from the
+        // last good list and the bundled snapshot so a filtered network can never
+        // shrink the list.
+        if (!items || sourceLabel === 'jsDelivr index') {
+          const before = items ? items.length : 0;
+          const merged = mergeFallbackItems(items || [], dirPath);
+          if (!items) {
+            sourceLabel = 'saved list';
+          } else if (merged.length > before) {
+            sourceLabel = 'cached mirror + saved list';
+          }
+          items = merged;
+        }
+
+        if (!items || items.length === 0) {
+          const firstError = errors.find((err) => err && err.message);
+          throw firstError || new Error(`Unable to reach GitHub or any fallback mirror.`);
+        }
+
+        if (dirPath === '' && (sourceLabel === 'GitHub API' || sourceLabel === 'ungh.cc mirror')) {
+          writeLastGoodList(items);
+        }
+
+        lastSourceLabel = sourceLabel;
+        directoryCache.set(cacheKey, items);
+        writeSessionCache(cacheKey, items);
+        return items;
       }
 
       async function resolveFileRawUrl(item, bypassCache = false) {
@@ -1210,10 +1496,14 @@
         let text = null;
         let lastStatus = null;
 
-        const candidateUrls = [fileDownloadUrl, buildJsDelivrFileUrl(item.path)];
+        const candidateUrls = [
+          fileDownloadUrl,
+          buildJsDelivrFileUrl(item.path),
+          buildGithackFileUrl(item.path),
+        ];
         for (const url of candidateUrls) {
           try {
-            const res = await fetch(url, {
+            const res = await fetchWithTimeout(url, {
               cache: bypassCache ? 'no-store' : 'default',
             });
             if (res.ok) {
@@ -1485,6 +1775,25 @@
         contentArea.replaceChildren(grid);
       }
 
+      function updateSourceNote() {
+        let text = '';
+        let warning = false;
+
+        if (lastSourceLabel === 'ungh.cc mirror') {
+          text = 'api.github.com is blocked or rate-limited on this network, so the file list came from the ungh.cc mirror. Everything below still works normally.';
+        } else if (lastSourceLabel === 'saved list') {
+          text = `GitHub and its mirrors are unreachable from this network, so this is the last file list saved on this device (or, on a first visit, the copy bundled into the page on ${CONFIG.snapshotTaken}). Opening a bookmarklet still loads its HTML from GitHub.`;
+          warning = true;
+        } else if (lastSourceLabel === 'cached mirror + saved list') {
+          text = `Live GitHub sources are blocked or rate-limited here and the cached mirror was out of date, so the list was completed from the last list saved on this device and the copy bundled on ${CONFIG.snapshotTaken}.`;
+          warning = true;
+        }
+
+        sourceNoteText.textContent = text;
+        sourceNote.classList.toggle('visible', text !== '');
+        sourceNote.classList.toggle('is-warning', warning);
+      }
+
       async function loadDirectory(dirPath = '', bypassCache = false) {
         currentPath = dirPath;
         renderBreadcrumbs();
@@ -1497,6 +1806,7 @@
             resolvedUrlCache.clear();
           }
           currentItems = await fetchDirectory(dirPath, bypassCache);
+          updateSourceNote();
           renderDirectoryList();
         } catch (err) {
           const message = err && err.message
