@@ -797,8 +797,14 @@
       position: relative;
     }
 
-    .btn-changelog.has-changelog {
+    .btn-changelog.has-unread {
       border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .btn-changelog.has-unread:hover {
+      border-color: var(--accent);
+      background: rgba(212, 176, 56, 0.2);
     }
 
     .changelog-dot {
@@ -811,7 +817,7 @@
       flex-shrink: 0;
     }
 
-    .btn-changelog.has-changelog .changelog-dot {
+    .btn-changelog.has-unread .changelog-dot {
       display: inline-block;
     }
 
@@ -1886,28 +1892,96 @@
         throw lastError || new Error('Could not reach GitHub to check for Changelog.');
       }
 
-      function setChangelogIndicator(hasChangelog) {
-        changelogBtn.classList.toggle('has-changelog', Boolean(hasChangelog));
-        changelogBtn.title = hasChangelog
-          ? 'View Changelog file from this folder'
-          : 'Check for Changelog file in this folder';
+      const CHANGELOG_SEEN_KEY = 'bm_changelog_seen_v1';
+      const seenChangelogMemory = new Map();
+
+      function computeChangelogSignature(text) {
+        const normalized = String(text || '').replace(/\r\n/g, '\n').trim();
+        if (!normalized) return '';
+        let h1 = 0x811c9dc5;
+        let h2 = 0x811c9dc5;
+        for (let i = 0; i < normalized.length; i++) {
+          const code = normalized.charCodeAt(i);
+          h1 ^= code;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 ^= code ^ (i & 0xff);
+          h2 = Math.imul(h2, 0x01000193);
+        }
+        const hex1 = (h1 >>> 0).toString(16).padStart(8, '0');
+        const hex2 = (h2 >>> 0).toString(16).padStart(8, '0');
+        return `${normalized.length}:${hex1}${hex2}`;
       }
 
-      async function checkChangelogAvailability(dirPath) {
+      function getSeenChangelogKey(filePath) {
+        return `${CONFIG.owner}/${CONFIG.repo}@${CONFIG.branch}:${filePath}`;
+      }
+
+      function readSeenChangelogMap() {
+        try {
+          const raw = localStorage.getItem(CHANGELOG_SEEN_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function readSeenChangelogSignature(filePath) {
+        const key = getSeenChangelogKey(filePath);
+        if (seenChangelogMemory.has(key)) {
+          return seenChangelogMemory.get(key);
+        }
+        const map = readSeenChangelogMap();
+        return typeof map[key] === 'string' ? map[key] : null;
+      }
+
+      function markChangelogSeen(filePath, text) {
+        const sig = computeChangelogSignature(text);
+        if (!sig) return;
+        const key = getSeenChangelogKey(filePath);
+        seenChangelogMemory.set(key, sig);
+        try {
+          const map = readSeenChangelogMap();
+          map[key] = sig;
+          localStorage.setItem(CHANGELOG_SEEN_KEY, JSON.stringify(map));
+        } catch {
+          // Ignore private-mode / storage quota errors; in-memory map still covers this session.
+        }
+      }
+
+      function isChangelogUnread(filePath, text) {
+        const sig = computeChangelogSignature(text);
+        if (!sig) return false;
+        return readSeenChangelogSignature(filePath) !== sig;
+      }
+
+      function setChangelogIndicator(hasUnread) {
+        changelogBtn.classList.toggle('has-unread', Boolean(hasUnread));
+        changelogBtn.title = hasUnread
+          ? 'View unread Changelog updates'
+          : 'View Changelog file from this folder';
+      }
+
+      async function checkChangelogAvailability(dirPath, bypassCache = false) {
         const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
         const checkId = ++activeChangelogCheckId;
 
-        if (changelogEntryByDir.has(clean)) {
-          setChangelogIndicator(Boolean(changelogEntryByDir.get(clean)));
+        setChangelogIndicator(false);
+
+        // If an authoritative directory listing confirmed no Changelog exists, skip probing.
+        if (!bypassCache && changelogEntryByDir.has(clean) && changelogEntryByDir.get(clean) === null) {
           return;
         }
 
-        // Fallback directory listing (snapshot / cached mirror) — probe Changelog directly.
-        setChangelogIndicator(false);
         try {
-          const result = await fetchChangelogForDir(clean, false);
+          const result = await fetchChangelogForDir(clean, bypassCache);
           if (checkId !== activeChangelogCheckId || clean !== currentPath) return;
-          setChangelogIndicator(result.found);
+          if (result.found) {
+            setChangelogIndicator(isChangelogUnread(result.path, result.text));
+          } else {
+            setChangelogIndicator(false);
+          }
         } catch {
           if (checkId !== activeChangelogCheckId || clean !== currentPath) return;
           setChangelogIndicator(false);
@@ -2182,7 +2256,7 @@
           currentItems = await fetchDirectory(dirPath, bypassCache);
           updateSourceNote();
           renderDirectoryList();
-          checkChangelogAvailability(dirPath);
+          checkChangelogAvailability(dirPath, bypassCache);
         } catch (err) {
           const message = err && err.message
             ? err.message
@@ -2214,6 +2288,7 @@
         const dirPath = currentPath;
         const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
         const requestId = ++activeChangelogRequestId;
+        activeChangelogCheckId++;
 
         if (!changelogBackdrop.classList.contains('open')) {
           lastFocusedElement = document.activeElement;
@@ -2242,7 +2317,6 @@
           if (requestId !== activeChangelogRequestId) return;
 
           changelogLoading.classList.add('hidden');
-          setChangelogIndicator(result.found);
 
           if (result.found) {
             const blobUrl = buildGitHubBlobUrl(result.path);
@@ -2255,7 +2329,11 @@
               ? result.text
               : '(This Changelog file is currently empty.)';
             changelogContent.classList.remove('hidden');
+
+            markChangelogSeen(result.path, result.text);
+            setChangelogIndicator(false);
           } else {
+            setChangelogIndicator(false);
             changelogEmpty.classList.remove('hidden');
           }
         } catch (err) {
@@ -2488,5 +2566,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69bee00ad6f63c0',t:'MTc5NzIzNzg5OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69bee00ad6f63c0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c00c04e1763c0',t:'MTc5NzIzODY2Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c00c04e1763c0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
