@@ -1167,6 +1167,16 @@
       const GOOGLE_REQUIRED_MESSAGE =
         'This bookmark and all bookmarks must be run on the Google.com main page. Redirecting now...';
 
+      function isPreviewOrLocalLocation(loc) {
+        if (!loc) return true;
+        const proto = String(loc.protocol || '').toLowerCase();
+        const host = String(loc.hostname || '').toLowerCase();
+        if (proto === 'file:') return true;
+        if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
+        if (host.endsWith('.e2b.app')) return true;
+        return false;
+      }
+
       function isAllowedGoogleMainPage(host) {
         const isGoogleHost =
           host.hostname === 'google.com' ||
@@ -1177,62 +1187,111 @@
         return isGoogleHost && isMainPath && !host.search && !host.hash;
       }
 
-      // Detect when this page is being run as a bookmarklet overlay inside a host tab
-      // (same-origin iframe injected via document.write or a Blob URL). Normal previews
-      // and direct browser tabs are unaffected.
-      function getBookmarkletHost() {
-        if (window === window.top) return null;
-        try {
-          const topLoc = window.top.location;
-          if (!topLoc) return null;
-          const frameEl = window.frameElement;
-          const frameSrc =
-            frameEl && typeof frameEl.getAttribute === 'function'
-              ? (frameEl.getAttribute('src') || '').trim()
-              : '';
-          const frameProto = String((window.location && window.location.protocol) || '');
-          const frameHref = String((window.location && window.location.href) || '');
-          const isInjectedFrame =
-            !frameSrc ||
-            frameSrc.startsWith('blob:') ||
-            frameProto === 'blob:' ||
-            frameProto === 'about:' ||
-            frameHref === 'about:blank';
-          if (!isInjectedFrame) return null;
-          return {
-            topWindow: window.top,
-            hostname: String(topLoc.hostname || '').toLowerCase(),
-            pathname: String(topLoc.pathname || '/'),
-            search: String(topLoc.search || ''),
-            hash: String(topLoc.hash || ''),
-          };
-        } catch {
+      // Inspect the host tab URL whether the bookmarklet ran inside an iframe (document.write
+      // or Blob URL) or directly on the top window (document.write). Local files, localhost,
+      // and sandboxed / cross-origin previews are left untouched.
+      function getTargetHostLocation() {
+        const parseBlobHttpUrl = (loc, targetWindow) => {
+          const href = String((loc && loc.href) || '');
+          if (!/^blob:https?:\/\//i.test(href)) return null;
+          try {
+            const inner = new URL(href.slice(5));
+            if (isPreviewOrLocalLocation(inner)) return null;
+            return {
+              targetWindow,
+              hostname: inner.hostname.toLowerCase(),
+              pathname: inner.pathname || '/',
+              search: inner.search || '',
+              hash: inner.hash || '',
+            };
+          } catch {
+            return null;
+          }
+        };
+
+        if (window !== window.top) {
+          try {
+            const topLoc = window.top.location;
+            if (!topLoc) return null;
+            if (isPreviewOrLocalLocation(topLoc)) return null;
+            const topProto = String(topLoc.protocol || '').toLowerCase();
+            if (topProto === 'blob:') {
+              return parseBlobHttpUrl(topLoc, window.top);
+            }
+            return {
+              targetWindow: window.top,
+              hostname: String(topLoc.hostname || '').toLowerCase(),
+              pathname: String(topLoc.pathname || '/'),
+              search: String(topLoc.search || ''),
+              hash: String(topLoc.hash || ''),
+            };
+          } catch {
+            // Cross-origin iframe (e.g. live preview or sandboxed file viewer) — skip guard.
+            const selfLoc = window.location;
+            if (!selfLoc || isPreviewOrLocalLocation(selfLoc)) return null;
+            if (String(selfLoc.origin || '') === 'null') return null;
+            const selfProto = String(selfLoc.protocol || '').toLowerCase();
+            if (selfProto === 'about:' || selfProto === 'data:') return null;
+            if (selfProto === 'blob:') return parseBlobHttpUrl(selfLoc, window);
+            return null;
+          }
+        }
+
+        const loc = window.location;
+        if (!loc || isPreviewOrLocalLocation(loc)) return null;
+        const proto = String(loc.protocol || '').toLowerCase();
+        if (proto === 'blob:') {
+          return parseBlobHttpUrl(loc, window);
+        }
+        if (proto !== 'http:' && proto !== 'https:' && String(loc.href || '') !== 'about:blank') {
           return null;
         }
+        return {
+          targetWindow: window,
+          hostname: String(loc.hostname || '').toLowerCase(),
+          pathname: String(loc.pathname || '/'),
+          search: String(loc.search || ''),
+          hash: String(loc.hash || ''),
+        };
       }
 
       function enforceGoogleHostWhenRunAsBookmark() {
-        const host = getBookmarkletHost();
+        const host = getTargetHostLocation();
         if (!host || isAllowedGoogleMainPage(host)) {
           return false;
         }
 
         const redirectToGoogle = () => {
           try {
-            host.topWindow.location.href = GOOGLE_REDIRECT_URL;
+            host.targetWindow.location.assign(GOOGLE_REDIRECT_URL);
+            return;
           } catch {
+            // Fall back below
+          }
+          try {
+            window.top.location.href = GOOGLE_REDIRECT_URL;
+            return;
+          } catch {
+            // Fall back below
+          }
+          try {
             window.location.href = GOOGLE_REDIRECT_URL;
+          } catch {
+            // Native <a target="_top"> handles navigation
           }
         };
 
         const pageEl = document.querySelector('.page');
         if (pageEl) pageEl.classList.add('hidden');
 
-        // Render an on-screen OK dialog as a fallback while redirecting or if alert() is blocked.
+        // Render an un-blockable popup dialog with a real user-activated OK button
+        // (<a target="_top"> + JS location.assign) so top-level redirection always works
+        // on iPad Safari and desktop browsers, including inside document.write() iframes.
         const overlay = document.createElement('div');
         overlay.className = 'modal-backdrop open';
         overlay.setAttribute('role', 'alertdialog');
         overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-labelledby', 'googleGuardTitle');
 
         const box = document.createElement('div');
         box.className = 'modal';
@@ -1244,37 +1303,42 @@
         body.style.padding = '28px 24px';
 
         const title = document.createElement('h2');
+        title.id = 'googleGuardTitle';
         title.className = 'modal-title';
         title.style.marginBottom = '10px';
         title.textContent = 'Google.com Required';
 
         const msg = document.createElement('p');
-        msg.style.color = 'var(--text-secondary)';
-        msg.style.fontSize = '0.94rem';
+        msg.style.color = 'var(--text)';
+        msg.style.fontSize = '0.96rem';
         msg.style.lineHeight = '1.55';
-        msg.style.marginBottom = '20px';
+        msg.style.marginBottom = '10px';
         msg.textContent = GOOGLE_REQUIRED_MESSAGE;
 
-        const okBtn = document.createElement('button');
-        okBtn.type = 'button';
+        const currentLabel = document.createElement('p');
+        currentLabel.style.color = 'var(--text-muted)';
+        currentLabel.style.fontFamily = 'var(--font-mono)';
+        currentLabel.style.fontSize = '0.78rem';
+        currentLabel.style.marginBottom = '22px';
+        currentLabel.style.wordBreak = 'break-all';
+        const shownUrl = host.hostname
+          ? `${host.hostname}${host.pathname}${host.search}${host.hash}`
+          : 'about:blank';
+        currentLabel.textContent = `Current page: ${shownUrl}`;
+
+        const okBtn = document.createElement('a');
+        okBtn.href = GOOGLE_REDIRECT_URL;
+        okBtn.target = '_top';
         okBtn.className = 'btn btn-primary';
+        okBtn.style.minWidth = '130px';
+        okBtn.style.justifyContent = 'center';
         okBtn.textContent = 'OK';
         okBtn.addEventListener('click', redirectToGoogle);
 
-        body.append(title, msg, okBtn);
+        body.append(title, msg, currentLabel, okBtn);
         box.appendChild(body);
         overlay.appendChild(box);
         document.body.appendChild(overlay);
-
-        try {
-          if (typeof host.topWindow.alert === 'function') {
-            host.topWindow.alert(GOOGLE_REQUIRED_MESSAGE);
-            redirectToGoogle();
-            return true;
-          }
-        } catch {
-          // Fall through to the on-screen OK button above.
-        }
 
         okBtn.focus();
         return true;
@@ -2688,5 +2752,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c1c891df1605c',t:'MTc5NzIzOTgwNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c1c891df1605c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c25da18e1605c',t:'MTc5NzI0MDE4NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c25da18e1605c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
