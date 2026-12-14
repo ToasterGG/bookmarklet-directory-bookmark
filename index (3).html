@@ -1165,15 +1165,16 @@
 
       const GOOGLE_REDIRECT_URL = 'https://www.google.com/';
       const GOOGLE_REQUIRED_MESSAGE =
-        'This bookmark and all bookmarks must be run on Google.com. Redirecting now...';
+        'This bookmark and all bookmarks must be run on the Google.com main page. Redirecting now...';
 
-      function isAllowedGoogleHost(hostname) {
-        return (
-          hostname === 'google.com' ||
-          hostname === 'www.google.com' ||
-          hostname === 'google.co.uk' ||
-          hostname === 'www.google.co.uk'
-        );
+      function isAllowedGoogleMainPage(host) {
+        const isGoogleHost =
+          host.hostname === 'google.com' ||
+          host.hostname === 'www.google.com' ||
+          host.hostname === 'google.co.uk' ||
+          host.hostname === 'www.google.co.uk';
+        const isMainPath = host.pathname === '/' || host.pathname === '';
+        return isGoogleHost && isMainPath && !host.search && !host.hash;
       }
 
       // Detect when this page is being run as a bookmarklet overlay inside a host tab
@@ -1201,6 +1202,9 @@
           return {
             topWindow: window.top,
             hostname: String(topLoc.hostname || '').toLowerCase(),
+            pathname: String(topLoc.pathname || '/'),
+            search: String(topLoc.search || ''),
+            hash: String(topLoc.hash || ''),
           };
         } catch {
           return null;
@@ -1209,7 +1213,7 @@
 
       function enforceGoogleHostWhenRunAsBookmark() {
         const host = getBookmarkletHost();
-        if (!host || isAllowedGoogleHost(host.hostname)) {
+        if (!host || isAllowedGoogleMainPage(host)) {
           return false;
         }
 
@@ -1322,13 +1326,13 @@
       };
 
       // Bookmarklet wrapper template.
-      // Checks that the bookmarklet is being run on Google.com (otherwise alerts and
-      // redirects to https://www.google.com/). Tries raw.githubusercontent.com first,
+      // Checks that the bookmarklet is being run on Google's main page (otherwise alerts
+      // and redirects to https://www.google.com/). Tries raw.githubusercontent.com first,
       // then the jsDelivr and githack CDNs, so a network that blocks raw.githubusercontent.com
       // still loads the overlay. Decodes Base64, raw HTML, or markdown-fenced HTML, bypasses
       // caches, falls back to a Blob URL under Trusted Types, and reports errors with alert().
       const BOOKMARKLET_TEMPLATE =
-        "javascript:(function(){var h=(location.hostname||'').toLowerCase();if(h!=='google.com'&&h!=='www.google.com'&&h!=='google.co.uk'&&h!=='www.google.co.uk'){alert('This bookmark and all bookmarks must be run on Google.com. Redirecting now...');location.href='https://www.google.com/';return;}var u='RAW-GITHUB-URL',v=[u],p=u.split('/');if(p[2]==='raw.githubusercontent.com'){var o=p[3],r=p[4],b=null,k=0;if(p[5]==='refs'&&p[6]==='heads'){b=p[7];k=8;}else{b=p[5];k=6;}if(o&&r&&b){var q=p.slice(k).join('/');v.push('https://cdn.jsdelivr.net/gh/'+o+'/'+r+'@'+b+'/'+q);v.push('https://rawcdn.githack.com/'+o+'/'+r+'@'+b+'/'+q);}}function g(n){return fetch(v[n],{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).catch(function(e){if(n+1<v.length)return g(n+1);throw e;});}g(0).then(function(t){var s=t.trim(),html=s,lt=String.fromCharCode(60),gt=String.fromCharCode(62);if(s.charCodeAt(0)!==60&&s.charCodeAt(1)!==60){var lo=s.slice(0,2000).toLowerCase(),i=lo.indexOf(lt+'!doctype');if(i<0)i=lo.indexOf(lt+'html');if(i>=0){var j=s.lastIndexOf(lt+'/html'+gt);if(j<0)j=s.lastIndexOf(lt+'/HTML'+gt);html=j>i?s.slice(i,j+7):s.slice(i);}else{try{var bin=atob(s),len=bin.length,bytes=new Uint8Array(len);for(var k=0;k<len;k++){bytes[k]=bin.charCodeAt(k);}html=new TextDecoder('utf-8').decode(bytes);}catch(e){}}}try{if(document.body)document.body.textContent='';}catch(e){}var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:2147483647;background:#000';(document.body||document.documentElement).appendChild(iframe);try{var doc=iframe.contentWindow.document;doc.open();doc.write(html);doc.close();}catch(e){iframe.src=URL.createObjectURL(new Blob([html],{type:'text/html'}));}}).catch(function(e){alert('Bookmarklet error: '+e);});})();";
+        "javascript:(function(){var h=(location.hostname||'').toLowerCase(),pn=location.pathname||'/';if((h!=='google.com'&&h!=='www.google.com'&&h!=='google.co.uk'&&h!=='www.google.co.uk')||pn!=='/'||location.search||location.hash){alert('This bookmark and all bookmarks must be run on the Google.com main page. Redirecting now...');location.href='https://www.google.com/';return;}var u='RAW-GITHUB-URL',v=[u],p=u.split('/');if(p[2]==='raw.githubusercontent.com'){var o=p[3],r=p[4],b=null,k=0;if(p[5]==='refs'&&p[6]==='heads'){b=p[7];k=8;}else{b=p[5];k=6;}if(o&&r&&b){var q=p.slice(k).join('/');v.push('https://cdn.jsdelivr.net/gh/'+o+'/'+r+'@'+b+'/'+q);v.push('https://rawcdn.githack.com/'+o+'/'+r+'@'+b+'/'+q);}}function g(n){return fetch(v[n],{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).catch(function(e){if(n+1<v.length)return g(n+1);throw e;});}g(0).then(function(t){var s=t.trim(),html=s,lt=String.fromCharCode(60),gt=String.fromCharCode(62);if(s.charCodeAt(0)!==60&&s.charCodeAt(1)!==60){var lo=s.slice(0,2000).toLowerCase(),i=lo.indexOf(lt+'!doctype');if(i<0)i=lo.indexOf(lt+'html');if(i>=0){var j=s.lastIndexOf(lt+'/html'+gt);if(j<0)j=s.lastIndexOf(lt+'/HTML'+gt);html=j>i?s.slice(i,j+7):s.slice(i);}else{try{var bin=atob(s),len=bin.length,bytes=new Uint8Array(len);for(var k=0;k<len;k++){bytes[k]=bin.charCodeAt(k);}html=new TextDecoder('utf-8').decode(bytes);}catch(e){}}}try{if(document.body)document.body.textContent='';}catch(e){}var iframe=document.createElement('iframe');iframe.style.cssText='position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;z-index:2147483647;background:#000';(document.body||document.documentElement).appendChild(iframe);try{var doc=iframe.contentWindow.document;doc.open();doc.write(html);doc.close();}catch(e){iframe.src=URL.createObjectURL(new Blob([html],{type:'text/html'}));}}).catch(function(e){alert('Bookmarklet error: '+e);});})();";
 
       // State
       let currentPath = '';
@@ -2684,5 +2688,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c14b9aa83605c',t:'MTc5NzIzOTQ4NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c14b9aa83605c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c1c891df1605c',t:'MTc5NzIzOTgwNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c1c891df1605c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
