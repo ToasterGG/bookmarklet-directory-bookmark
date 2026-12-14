@@ -792,6 +792,87 @@
       color: var(--text-secondary);
     }
 
+    /* Changelog button & modal */
+    .btn-changelog {
+      position: relative;
+    }
+
+    .btn-changelog.has-changelog {
+      border-color: var(--accent-border);
+    }
+
+    .changelog-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(212, 176, 56, 0.75);
+      flex-shrink: 0;
+    }
+
+    .btn-changelog.has-changelog .changelog-dot {
+      display: inline-block;
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .changelog-text {
+      width: 100%;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 16px 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .changelog-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 28px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .changelog-empty-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .changelog-empty-desc {
+      max-width: 440px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .changelog-empty-desc code {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--accent-hover);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -900,6 +981,18 @@
         <span class="search-kbd" aria-hidden="true">/</span>
       </div>
 
+      <button id="changelogBtn" class="btn btn-changelog" type="button" title="View Changelog file from this folder">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <line x1="10" y1="9" x2="8" y2="9"></line>
+        </svg>
+        <span>Changelog</span>
+        <span class="changelog-dot" aria-hidden="true"></span>
+      </button>
+
       <button id="refreshBtn" class="btn" type="button" title="Reload files from GitHub">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="23 4 23 10 17 10"></polyline>
@@ -1002,6 +1095,62 @@
     </div>
   </div>
 
+  <!-- Changelog Modal -->
+  <div id="changelogBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changelogTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="changelogTitle" class="modal-title">Changelog</h2>
+          <a id="changelogFileLink" class="modal-raw-url hidden" href="#" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="modal-header-actions">
+          <button id="changelogRefreshBtn" class="modal-close" type="button" aria-label="Reload changelog" title="Reload changelog from GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+          <button id="changelogCloseBtn" class="modal-close" type="button" aria-label="Close changelog">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div id="changelogLoading" class="modal-loading hidden">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Checking GitHub for Changelog...</span>
+        </div>
+
+        <div id="changelogError" class="modal-error hidden">
+          <span id="changelogErrorText"></span>
+          <div>
+            <button id="changelogRetryBtn" class="btn btn-ghost" type="button">Try Again</button>
+          </div>
+        </div>
+
+        <div id="changelogEmpty" class="changelog-empty hidden">
+          <div class="changelog-empty-title">No Changelog file found</div>
+          <p id="changelogEmptyDesc" class="changelog-empty-desc">
+            Create a file named <code>Changelog</code> in this folder on GitHub and any text you write in it will appear here.
+          </p>
+          <div class="state-actions">
+            <button id="changelogCheckAgainBtn" class="btn btn-primary" type="button">Check Again</button>
+            <a id="changelogCreateLink" class="btn btn-ghost" href="https://github.com/ToasterGG/bookmarklet-directory/tree/main" target="_blank" rel="noopener noreferrer">Open Folder on GitHub</a>
+          </div>
+        </div>
+
+        <div id="changelogContent" class="hidden">
+          <pre id="changelogText" class="changelog-text"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1022,18 +1171,27 @@
           'license.txt',
           'index.html',
           'cname',
+          'changelog',
+          'changelog.md',
+          'changelog.txt',
         ]),
-        // Bundled copy of the repo root, refreshed on 2026-11-30. It is only used when
+        // Bundled copy of the repo root, refreshed on 2026-12-10. It is only used when
         // every live source is blocked (school networks often block api.github.com and
         // cache file listings for hours), so the directory always shows every file.
-        snapshotTaken: '30 Nov 2026',
+        snapshotTaken: '10 Dec 2026',
         snapshot: [
           'Chess',
           'Games',
+          'Gartic phone',
+          'Krillion',
           'Physics sandbox',
+          'Seraph-unblocked',
+          'Tanuki sunset',
           'World sim game',
+          'bad piggies',
           'bookmarklet directory',
           'cookieclicker',
+          'final earth 2',
           'plane shooter game',
           'sprout AI',
           'tempo fast game',
@@ -1053,6 +1211,8 @@
       let currentItems = [];
       let activeItem = null;
       let activeModalRequestId = 0;
+      let activeChangelogRequestId = 0;
+      let activeChangelogCheckId = 0;
       let copyResetTimer = null;
       let toastTimer = null;
       let lastFocusedElement = null;
@@ -1060,11 +1220,14 @@
 
       const directoryCache = new Map();
       const resolvedUrlCache = new Map();
+      const changelogEntryByDir = new Map();
+      const changelogCache = new Map();
 
       // DOM elements
       const contentArea = document.getElementById('contentArea');
       const countPill = document.getElementById('countPill');
       const searchInput = document.getElementById('searchInput');
+      const changelogBtn = document.getElementById('changelogBtn');
       const refreshBtn = document.getElementById('refreshBtn');
       const breadcrumbsEl = document.getElementById('breadcrumbs');
       const sourceNote = document.getElementById('sourceNote');
@@ -1087,6 +1250,22 @@
       const copyBtnLabel = document.getElementById('copyBtnLabel');
       const dragLink = document.getElementById('dragLink');
       const dragLinkLabel = document.getElementById('dragLinkLabel');
+
+      const changelogBackdrop = document.getElementById('changelogBackdrop');
+      const changelogTitle = document.getElementById('changelogTitle');
+      const changelogFileLink = document.getElementById('changelogFileLink');
+      const changelogRefreshBtn = document.getElementById('changelogRefreshBtn');
+      const changelogCloseBtn = document.getElementById('changelogCloseBtn');
+      const changelogLoading = document.getElementById('changelogLoading');
+      const changelogError = document.getElementById('changelogError');
+      const changelogErrorText = document.getElementById('changelogErrorText');
+      const changelogRetryBtn = document.getElementById('changelogRetryBtn');
+      const changelogEmpty = document.getElementById('changelogEmpty');
+      const changelogEmptyDesc = document.getElementById('changelogEmptyDesc');
+      const changelogCheckAgainBtn = document.getElementById('changelogCheckAgainBtn');
+      const changelogCreateLink = document.getElementById('changelogCreateLink');
+      const changelogContent = document.getElementById('changelogContent');
+      const changelogText = document.getElementById('changelogText');
       const toastEl = document.getElementById('toast');
 
       function showToast(message) {
@@ -1109,6 +1288,52 @@
       function buildFallbackRawUrl(itemPath) {
         const encoded = itemPath.split('/').map(encodeURIComponent).join('/');
         return `https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/${encodeURIComponent(CONFIG.branch)}/${encoded}`;
+      }
+
+      function buildGitHubBlobUrl(itemPath) {
+        const encoded = itemPath.split('/').map(encodeURIComponent).join('/');
+        return `https://github.com/${CONFIG.owner}/${CONFIG.repo}/blob/${encodeURIComponent(CONFIG.branch)}/${encoded}`;
+      }
+
+      function buildGitHubTreeUrl(dirPath) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const encoded = clean
+          ? '/' + clean.split('/').map(encodeURIComponent).join('/')
+          : '';
+        return `https://github.com/${CONFIG.owner}/${CONFIG.repo}/tree/${encodeURIComponent(CONFIG.branch)}${encoded}`;
+      }
+
+      function getChangelogPriority(name) {
+        if (!name) return -1;
+        if (name === 'Changelog') return 0;
+        const lower = name.toLowerCase();
+        if (lower === 'changelog') return 1;
+        if (lower === 'changelog.md') return 2;
+        if (lower === 'changelog.txt') return 3;
+        return -1;
+      }
+
+      function recordChangelogEntry(dirPath, rawItems, isAuthoritative) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        let best = null;
+        let bestPriority = Infinity;
+
+        for (const item of rawItems || []) {
+          if (!item || item.type !== 'file' || !item.name) continue;
+          const priority = getChangelogPriority(item.name);
+          if (priority >= 0 && priority < bestPriority) {
+            bestPriority = priority;
+            best = {
+              name: item.name,
+              path: item.path || (clean ? `${clean}/${item.name}` : item.name),
+              download_url: item.download_url || null,
+            };
+          }
+        }
+
+        if (best || isAuthoritative) {
+          changelogEntryByDir.set(clean, best);
+        }
       }
 
       function normalizeGitHubUrl(url) {
@@ -1252,7 +1477,9 @@
           throw new Error(`Directory "${dirPath || '/'}" was not found in ${CONFIG.owner}/${CONFIG.repo}.`);
         }
 
-        return sortEntries(Array.from(children.values()));
+        const rawItems = Array.from(children.values());
+        recordChangelogEntry(dirPath, rawItems, true);
+        return sortEntries(rawItems);
       }
 
       // Last successful listing saved on this device (survives reloads and works offline,
@@ -1378,6 +1605,7 @@
           };
         });
 
+        recordChangelogEntry(dirPath, mapped, false);
         return sortEntries(mapped);
       }
 
@@ -1422,6 +1650,7 @@
               if (!Array.isArray(payload)) {
                 throw new Error('Unexpected response from GitHub Contents API.');
               }
+              recordChangelogEntry(dirPath, payload, true);
               return sortEntries(payload);
             })(),
           },
@@ -1540,6 +1769,149 @@
 
         resolvedUrlCache.set(item.path, rawUrl);
         return rawUrl;
+      }
+
+      async function fetchChangelogFileCandidate(candidatePath, downloadUrl, bypassCache = false) {
+        const candidateUrls = [];
+        const primary = downloadUrl || buildFallbackRawUrl(candidatePath);
+        candidateUrls.push(primary);
+        for (const fallback of [buildJsDelivrFileUrl(candidatePath), buildGithackFileUrl(candidatePath)]) {
+          if (!candidateUrls.includes(fallback)) candidateUrls.push(fallback);
+        }
+
+        let saw404 = false;
+        let lastError = null;
+
+        for (let i = 0; i < candidateUrls.length; i++) {
+          const url = candidateUrls[i];
+          try {
+            const res = await fetchWithTimeout(url, {
+              cache: bypassCache ? 'no-store' : 'default',
+            });
+            if (res.ok) {
+              const text = await res.text();
+              return { status: 'ok', text };
+            }
+            if (res.status === 404) {
+              saw404 = true;
+              // raw.githubusercontent.com is authoritative: if it says 404, no need
+              // to query CDN mirrors for this same filename.
+              if (i === 0 && url.includes('raw.githubusercontent.com')) {
+                return { status: 'not_found' };
+              }
+            } else {
+              lastError = new Error(`HTTP ${res.status}`);
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        if (saw404) return { status: 'not_found' };
+        throw lastError || new Error('Network error while checking Changelog.');
+      }
+
+      async function fetchChangelogForDir(dirPath, bypassCache = false) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        if (!bypassCache && changelogCache.has(clean)) {
+          return changelogCache.get(clean);
+        }
+
+        const knownEntry = changelogEntryByDir.has(clean)
+          ? changelogEntryByDir.get(clean)
+          : undefined;
+
+        const candidates = [];
+        const seenPaths = new Set();
+        const addCandidate = (name, path, downloadUrl = null) => {
+          if (seenPaths.has(path)) return;
+          seenPaths.add(path);
+          candidates.push({ name, path, downloadUrl });
+        };
+
+        if (knownEntry) {
+          addCandidate(knownEntry.name, knownEntry.path, knownEntry.download_url);
+        }
+
+        // If we are refreshing, or haven't seen an authoritative listing, or the known
+        // listing had no Changelog yet, directly probe Changelog (and common variants)
+        // so newly added files and school-iPad fallback sessions still work.
+        if (bypassCache || !knownEntry) {
+          for (const name of ['Changelog', 'changelog', 'Changelog.md', 'Changelog.txt']) {
+            const candidatePath = clean ? `${clean}/${name}` : name;
+            addCandidate(name, candidatePath, null);
+          }
+        }
+
+        let sawNotFound = false;
+        let lastError = null;
+
+        for (const candidate of candidates) {
+          try {
+            const result = await fetchChangelogFileCandidate(
+              candidate.path,
+              candidate.downloadUrl,
+              bypassCache
+            );
+            if (result.status === 'ok') {
+              const payload = {
+                found: true,
+                name: candidate.name,
+                path: candidate.path,
+                text: result.text,
+              };
+              changelogEntryByDir.set(clean, {
+                name: candidate.name,
+                path: candidate.path,
+                download_url: candidate.downloadUrl || buildFallbackRawUrl(candidate.path),
+              });
+              changelogCache.set(clean, payload);
+              return payload;
+            }
+            if (result.status === 'not_found') {
+              sawNotFound = true;
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        if (sawNotFound) {
+          const missing = { found: false };
+          changelogEntryByDir.set(clean, null);
+          changelogCache.set(clean, missing);
+          return missing;
+        }
+
+        throw lastError || new Error('Could not reach GitHub to check for Changelog.');
+      }
+
+      function setChangelogIndicator(hasChangelog) {
+        changelogBtn.classList.toggle('has-changelog', Boolean(hasChangelog));
+        changelogBtn.title = hasChangelog
+          ? 'View Changelog file from this folder'
+          : 'Check for Changelog file in this folder';
+      }
+
+      async function checkChangelogAvailability(dirPath) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const checkId = ++activeChangelogCheckId;
+
+        if (changelogEntryByDir.has(clean)) {
+          setChangelogIndicator(Boolean(changelogEntryByDir.get(clean)));
+          return;
+        }
+
+        // Fallback directory listing (snapshot / cached mirror) — probe Changelog directly.
+        setChangelogIndicator(false);
+        try {
+          const result = await fetchChangelogForDir(clean, false);
+          if (checkId !== activeChangelogCheckId || clean !== currentPath) return;
+          setChangelogIndicator(result.found);
+        } catch {
+          if (checkId !== activeChangelogCheckId || clean !== currentPath) return;
+          setChangelogIndicator(false);
+        }
       }
 
       function createSvg(paths, size = 18) {
@@ -1804,10 +2176,13 @@
         try {
           if (bypassCache) {
             resolvedUrlCache.clear();
+            changelogCache.clear();
+            changelogEntryByDir.clear();
           }
           currentItems = await fetchDirectory(dirPath, bypassCache);
           updateSourceNote();
           renderDirectoryList();
+          checkChangelogAvailability(dirPath);
         } catch (err) {
           const message = err && err.message
             ? err.message
@@ -1816,6 +2191,96 @@
         } finally {
           refreshBtn.classList.remove('spinning');
           refreshBtn.disabled = false;
+        }
+      }
+
+      function isAnyModalOpen() {
+        return modalBackdrop.classList.contains('open') || changelogBackdrop.classList.contains('open');
+      }
+
+      function renderChangelogEmptyDescription(dirPath) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const folderLabel = clean || `${CONFIG.owner}/${CONFIG.repo}`;
+        const codeEl = document.createElement('code');
+        codeEl.textContent = 'Changelog';
+        changelogEmptyDesc.replaceChildren(
+          document.createTextNode('Create a file named '),
+          codeEl,
+          document.createTextNode(` in ${folderLabel} on GitHub and any text you write in it will appear here.`)
+        );
+      }
+
+      async function openChangelogModal(bypassCache = false) {
+        const dirPath = currentPath;
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const requestId = ++activeChangelogRequestId;
+
+        if (!changelogBackdrop.classList.contains('open')) {
+          lastFocusedElement = document.activeElement;
+        }
+
+        changelogTitle.textContent = clean ? `Changelog — ${clean}` : 'Changelog';
+        changelogFileLink.classList.add('hidden');
+        changelogFileLink.textContent = '';
+        changelogFileLink.removeAttribute('href');
+        changelogCreateLink.href = buildGitHubTreeUrl(clean);
+        renderChangelogEmptyDescription(clean);
+
+        changelogLoading.classList.remove('hidden');
+        changelogError.classList.add('hidden');
+        changelogEmpty.classList.add('hidden');
+        changelogContent.classList.add('hidden');
+        changelogRefreshBtn.disabled = true;
+
+        changelogBackdrop.classList.add('open');
+        changelogBackdrop.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        changelogCloseBtn.focus();
+
+        try {
+          const result = await fetchChangelogForDir(clean, bypassCache);
+          if (requestId !== activeChangelogRequestId) return;
+
+          changelogLoading.classList.add('hidden');
+          setChangelogIndicator(result.found);
+
+          if (result.found) {
+            const blobUrl = buildGitHubBlobUrl(result.path);
+            changelogFileLink.textContent = `${CONFIG.owner}/${CONFIG.repo} / ${result.path}`;
+            changelogFileLink.title = blobUrl;
+            changelogFileLink.href = blobUrl;
+            changelogFileLink.classList.remove('hidden');
+
+            changelogText.textContent = result.text.length > 0
+              ? result.text
+              : '(This Changelog file is currently empty.)';
+            changelogContent.classList.remove('hidden');
+          } else {
+            changelogEmpty.classList.remove('hidden');
+          }
+        } catch (err) {
+          if (requestId !== activeChangelogRequestId) return;
+          changelogLoading.classList.add('hidden');
+          changelogErrorText.textContent = err && err.message
+            ? err.message
+            : 'Failed to load Changelog from GitHub.';
+          changelogError.classList.remove('hidden');
+        } finally {
+          if (requestId === activeChangelogRequestId) {
+            changelogRefreshBtn.disabled = false;
+          }
+        }
+      }
+
+      function closeChangelogModal() {
+        activeChangelogRequestId++;
+        changelogBackdrop.classList.remove('open');
+        changelogBackdrop.setAttribute('aria-hidden', 'true');
+        if (!modalBackdrop.classList.contains('open')) {
+          document.body.style.overflow = '';
+        }
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+          lastFocusedElement.focus();
         }
       }
 
@@ -1935,6 +2400,30 @@
       // Event listeners
       searchInput.addEventListener('input', renderDirectoryList);
 
+      changelogBtn.addEventListener('click', () => {
+        openChangelogModal(false);
+      });
+
+      changelogCloseBtn.addEventListener('click', closeChangelogModal);
+
+      changelogBackdrop.addEventListener('click', (e) => {
+        if (e.target === changelogBackdrop) {
+          closeChangelogModal();
+        }
+      });
+
+      changelogRefreshBtn.addEventListener('click', () => {
+        openChangelogModal(true);
+      });
+
+      changelogRetryBtn.addEventListener('click', () => {
+        openChangelogModal(true);
+      });
+
+      changelogCheckAgainBtn.addEventListener('click', () => {
+        openChangelogModal(true);
+      });
+
       refreshBtn.addEventListener('click', () => {
         loadDirectory(currentPath, true);
       });
@@ -1974,7 +2463,9 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (modalBackdrop.classList.contains('open')) {
+          if (changelogBackdrop.classList.contains('open')) {
+            closeChangelogModal();
+          } else if (modalBackdrop.classList.contains('open')) {
             closeModal();
           } else if (document.activeElement === searchInput && searchInput.value) {
             searchInput.value = '';
@@ -1982,7 +2473,7 @@
           }
         } else if (
           e.key === '/' &&
-          !modalBackdrop.classList.contains('open') &&
+          !isAnyModalOpen() &&
           document.activeElement !== searchInput &&
           !e.ctrlKey &&
           !e.metaKey &&
@@ -1997,5 +2488,5 @@
       loadDirectory('');
     })();
   </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69bee00ad6f63c0',t:'MTc5NzIzNzg5OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69bee00ad6f63c0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
