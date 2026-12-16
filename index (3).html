@@ -2989,56 +2989,76 @@
           }
         }
 
-        const freshSources = [
-          {
-            label: 'GitHub API',
-            task: (async () => {
-              const res = await fetchWithTimeout(buildContentsApiUrl(dirPath), {
-                headers: { Accept: 'application/vnd.github+json' },
-                cache: bypassCache ? 'no-store' : 'default',
-              });
+        const githubApiTask = (async () => {
+          const res = await fetchWithTimeout(buildContentsApiUrl(dirPath), {
+            headers: { Accept: 'application/vnd.github+json' },
+            cache: bypassCache ? 'no-store' : 'default',
+          });
 
-              if (!res.ok) {
-                if (res.status === 404) {
-                  throw new Error(`Directory "${dirPath || '/'}" was not found in ${CONFIG.owner}/${CONFIG.repo}.`);
-                }
-                if (res.status === 403 && res.headers.get('X-RateLimit-Remaining') === '0') {
-                  const resetEpoch = Number(res.headers.get('X-RateLimit-Reset')) * 1000;
-                  const resetTime = resetEpoch ? new Date(resetEpoch).toLocaleTimeString() : 'soon';
-                  throw new Error(`GitHub API rate limit reached (resets ${resetTime}).`);
-                }
-                throw new Error(`GitHub API returned HTTP ${res.status}.`);
-              }
+          if (!res.ok) {
+            if (res.status === 404) {
+              throw new Error(`Directory "${dirPath || '/'}" was not found in ${CONFIG.owner}/${CONFIG.repo}.`);
+            }
+            if (res.status === 403 && res.headers.get('X-RateLimit-Remaining') === '0') {
+              const resetEpoch = Number(res.headers.get('X-RateLimit-Reset')) * 1000;
+              const resetTime = resetEpoch ? new Date(resetEpoch).toLocaleTimeString() : 'soon';
+              throw new Error(`GitHub API rate limit reached (resets ${resetTime}).`);
+            }
+            throw new Error(`GitHub API returned HTTP ${res.status}.`);
+          }
 
-              const payload = await res.json();
-              if (!Array.isArray(payload)) {
-                throw new Error('Unexpected response from GitHub Contents API.');
-              }
-              recordChangelogEntry(dirPath, payload, true);
-              recordCategoriesEntry(dirPath, payload, true);
-              return sortEntries(payload);
-            })(),
-          },
-          {
-            label: 'ungh.cc mirror',
-            task: fetchDirectoryViaUngh(dirPath, bypassCache),
-          },
-        ];
+          const payload = await res.json();
+          if (!Array.isArray(payload)) {
+            throw new Error('Unexpected response from GitHub Contents API.');
+          }
+          recordChangelogEntry(dirPath, payload, true);
+          recordCategoriesEntry(dirPath, payload, true);
+          return sortEntries(payload);
+        })();
+
+        const unghTask = fetchDirectoryViaUngh(dirPath, bypassCache);
+        // Prevent unhandled rejections if the other branch wins first
+        githubApiTask.catch(() => {});
+        unghTask.catch(() => {});
 
         let items = null;
         let sourceLabel = '';
         const errors = [];
 
-        try {
-          const winner = await firstSuccess(
-            freshSources.map((source) =>
-              source.task.then((value) => ({ value, label: source.label }))
-            )
-          );
-          items = winner.value;
-          sourceLabel = winner.label;
-        } catch (err) {
-          errors.push(err);
+        if (bypassCache) {
+          // On explicit Refresh, prefer live GitHub API (up to 2.5s) so stale ungh.cc caches
+          // never beat fresh commits, while still falling over cleanly on blocked school Wi-Fi.
+          try {
+            let apiWaitTimer = null;
+            const apiValue = await Promise.race([
+              githubApiTask,
+              new Promise((_, reject) => {
+                apiWaitTimer = setTimeout(() => reject(new Error('GitHub API refresh timeout')), 2500);
+              }),
+            ]);
+            clearTimeout(apiWaitTimer);
+            items = apiValue;
+            sourceLabel = 'GitHub API';
+          } catch (err) {
+            errors.push(err);
+            try {
+              items = await unghTask;
+              sourceLabel = 'ungh.cc mirror';
+            } catch (unghErr) {
+              errors.push(unghErr);
+            }
+          }
+        } else {
+          try {
+            const winner = await firstSuccess([
+              githubApiTask.then((value) => ({ value, label: 'GitHub API' })),
+              unghTask.then((value) => ({ value, label: 'ungh.cc mirror' })),
+            ]);
+            items = winner.value;
+            sourceLabel = winner.label;
+          } catch (err) {
+            errors.push(err);
+          }
         }
 
         if (!items) {
@@ -3076,6 +3096,32 @@
         return items;
       }
 
+      // Fetch raw file contents straight from GitHub Contents API (bypasses raw.githubusercontent.com's
+      // 5-minute Fastly CDN cache so edits to categories / Changelog appear immediately on Refresh).
+      async function fetchFileViaGitHubApi(itemPath, bypassCache = false, timeoutMs = 3000) {
+        const url = buildContentsApiUrl(itemPath);
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : 0;
+        try {
+          const res = await fetch(url, {
+            headers: { Accept: 'application/vnd.github.raw+json' },
+            cache: bypassCache ? 'no-store' : 'default',
+            signal: controller ? controller.signal : undefined,
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            return { status: 'ok', text: await res.text() };
+          }
+          if (res.status === 404) {
+            return { status: 'not_found' };
+          }
+          return { status: 'unavailable', httpStatus: res.status };
+        } catch (err) {
+          clearTimeout(timer);
+          return { status: 'unavailable', error: err };
+        }
+      }
+
       async function resolveFileRawUrl(item, bypassCache = false) {
         if (!bypassCache && resolvedUrlCache.has(item.path)) {
           return resolvedUrlCache.get(item.path);
@@ -3085,24 +3131,33 @@
         let text = null;
         let lastStatus = null;
 
+        if (bypassCache) {
+          const apiResult = await fetchFileViaGitHubApi(item.path, true, 3000);
+          if (apiResult.status === 'ok') {
+            text = apiResult.text.trim();
+          }
+        }
+
         const candidateUrls = [
           fileDownloadUrl,
           buildUnghFileUrl(item.path),
           buildGithackFileUrl(item.path),
           buildJsDelivrFileUrl(item.path),
         ];
-        for (const url of candidateUrls) {
-          try {
-            const res = await fetchWithTimeout(url, {
-              cache: bypassCache ? 'no-store' : 'default',
-            });
-            if (res.ok) {
-              text = (await res.text()).trim();
-              break;
+        if (text === null) {
+          for (const url of candidateUrls) {
+            try {
+              const res = await fetchWithTimeout(url, {
+                cache: bypassCache ? 'no-store' : 'default',
+              });
+              if (res.ok) {
+                text = (await res.text()).trim();
+                break;
+              }
+              lastStatus = res.status;
+            } catch {
+              // Try next candidate URL
             }
-            lastStatus = res.status;
-          } catch {
-            // Try next candidate URL
           }
         }
 
@@ -3131,7 +3186,27 @@
       }
 
       // Changelog fetching + per-device unread tracking
-      async function fetchChangelogFileCandidate(candidatePath, downloadUrl, bypassCache = false) {
+      async function fetchChangelogFileCandidate(
+        candidatePath,
+        downloadUrl,
+        bypassCache = false,
+        preferGitHubApi = false
+      ) {
+        if (preferGitHubApi) {
+          const apiResult = await fetchFileViaGitHubApi(
+            candidatePath,
+            bypassCache,
+            bypassCache ? 3000 : 2500
+          );
+          if (apiResult.status === 'ok') {
+            return { status: 'ok', text: apiResult.text };
+          }
+          if (apiResult.status === 'not_found') {
+            return { status: 'not_found' };
+          }
+          // Fall through to raw / school mirrors if api.github.com is blocked or rate-limited
+        }
+
         const candidateUrls = [];
         const primary = downloadUrl || buildFallbackRawUrl(candidatePath);
         candidateUrls.push(primary);
@@ -3207,10 +3282,15 @@
 
         for (const candidate of candidates) {
           try {
+            const isKnown = Boolean(knownEntry && candidate.path === knownEntry.path);
+            const preferApi =
+              (isKnown && (bypassCache || lastSourceLabel === 'GitHub API')) ||
+              (!knownEntry && bypassCache && candidate.name === 'Changelog');
             const result = await fetchChangelogFileCandidate(
               candidate.path,
               candidate.downloadUrl,
-              bypassCache
+              bypassCache,
+              preferApi
             );
             if (result.status === 'ok') {
               const payload = {
@@ -3753,7 +3833,27 @@
         }
       }
 
-      async function fetchCategoriesFileCandidate(candidatePath, downloadUrl, bypassCache = false) {
+      async function fetchCategoriesFileCandidate(
+        candidatePath,
+        downloadUrl,
+        bypassCache = false,
+        preferGitHubApi = false
+      ) {
+        if (preferGitHubApi) {
+          const apiResult = await fetchFileViaGitHubApi(
+            candidatePath,
+            bypassCache,
+            bypassCache ? 3000 : 2500
+          );
+          if (apiResult.status === 'ok') {
+            return { status: 'ok', text: apiResult.text };
+          }
+          if (apiResult.status === 'not_found') {
+            return { status: 'not_found' };
+          }
+          // Fall through to raw / school mirrors if api.github.com is blocked or rate-limited
+        }
+
         const primary = downloadUrl || buildFallbackRawUrl(candidatePath);
         const ungh = buildUnghFileUrl(candidatePath);
         const cacheOpt = bypassCache ? 'no-store' : 'default';
@@ -3864,13 +3964,16 @@
         let sawNotFound = knownEntry === null && !bypassCache;
         let lastError = null;
 
-        // Fast path: if live GitHub API already told us the exact file, fetch just that one file
+        // Fast path: if live GitHub API already told us the exact file, fetch straight via GitHub API
+        // (no 5-minute raw CDN lag!) with automatic fallback to raw / ungh.cc / githack / jsDelivr.
         if (knownEntry) {
           try {
+            const preferApi = bypassCache || lastSourceLabel === 'GitHub API';
             const result = await fetchCategoriesFileCandidate(
               knownEntry.path,
               knownEntry.download_url,
-              bypassCache
+              bypassCache,
+              preferApi
             );
             if (result.status === 'ok') {
               return acceptCandidateResult(
@@ -3888,7 +3991,7 @@
 
         // Probe all candidate filenames in parallel and accept the first HTTP 200 immediately
         // (avoids waiting for missing candidate names to check fallback mirrors on school Wi-Fi)
-        if (knownEntry === undefined || bypassCache) {
+        if (knownEntry === undefined || (bypassCache && lastSourceLabel !== 'GitHub API')) {
           const probeList = CATEGORIES_CANDIDATE_NAMES.map((name) => ({
             name,
             path: clean ? `${clean}/${name}` : name,
@@ -3898,7 +4001,7 @@
           try {
             const winner = await firstSuccess(
               probeList.map((candidate) =>
-                fetchCategoriesFileCandidate(candidate.path, candidate.downloadUrl, bypassCache).then(
+                fetchCategoriesFileCandidate(candidate.path, candidate.downloadUrl, bypassCache, false).then(
                   (result) => {
                     if (result.status === 'ok') {
                       return { candidate, text: result.text };
@@ -5581,5 +5684,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6aca9ae3c0eedef',t:'MTc5NzQxMzM1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6aca9ae3c0eedef',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6acb490c8314172',t:'MTc5NzQxMzgwMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6acb490c8314172',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
