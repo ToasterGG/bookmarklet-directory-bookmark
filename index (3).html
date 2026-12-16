@@ -2417,6 +2417,7 @@
       let toastTimer = null;
       let lastFocusedElement = null;
       let lastSourceLabel = '';
+      let lastCategoriesError = '';
       // Per-device preference for Grouped vs Folders display mode
       const GROUP_MODE_KEY = 'bm_group_mode_v1';
 
@@ -3611,16 +3612,24 @@
           };
         };
 
-        // Try JSON first (tolerating trailing commas from manual edits)
+        // Try JSON first (auto-healing smart quotes, missing commas between lines, and trailing commas)
         if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
           let parsed = null;
+          let jsonErrMsg = '';
           try {
             parsed = JSON.parse(trimmed);
-          } catch {
+          } catch (firstErr) {
+            jsonErrMsg = firstErr && firstErr.message ? firstErr.message : 'Invalid JSON';
             try {
-              const relaxed = trimmed.replace(/,\s*([}\]])/g, '$1');
+              const relaxed = trimmed
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/([}\]"\d]|true|false|null)([ \t]*\r?\n[ \t]*")/g, '$1,$2')
+                .replace(/([}\]])([ \t]*\r?\n[ \t]*[\{\[])/g, '$1,$2')
+                .replace(/,\s*([}\]])/g, '$1');
               parsed = JSON.parse(relaxed);
-            } catch {
+              jsonErrMsg = '';
+            } catch (secondErr) {
+              jsonErrMsg = secondErr && secondErr.message ? secondErr.message : jsonErrMsg;
               parsed = null;
             }
           }
@@ -3658,8 +3667,15 @@
                 }
               }
             }
-            return { found: entries.size > 0, entries, folderOrder };
+            return { found: entries.size > 0, entries, folderOrder, parseError: '' };
           }
+
+          return {
+            found: false,
+            entries,
+            folderOrder,
+            parseError: jsonErrMsg || 'Syntax error in categories JSON',
+          };
         }
 
         // Plain-text fallback: supports "Name | Folder(s) | Description | Badge(s)" and "[Folder]" sections
@@ -3939,11 +3955,18 @@
         try {
           const result = await fetchCategoriesForDir(clean, bypassCache);
           if (requestId !== activeCategoriesRequestId || clean !== currentPath) return;
+          lastCategoriesError =
+            result && result.parseError
+              ? `Could not parse "${result.name || 'categories'}": ${result.parseError}`
+              : '';
           currentCategories = result && result.found ? result : null;
+          updateSourceNote();
           renderDirectoryList();
         } catch {
           if (requestId !== activeCategoriesRequestId || clean !== currentPath) return;
+          lastCategoriesError = '';
           currentCategories = null;
+          updateSourceNote();
           renderDirectoryList();
         }
       }
@@ -4978,7 +5001,10 @@
         let text = '';
         let warning = false;
 
-        if (lastSourceLabel === 'ungh.cc mirror') {
+        if (lastCategoriesError) {
+          text = `${lastCategoriesError} — check for a missing quote, comma, or brace in your categories file.`;
+          warning = true;
+        } else if (lastSourceLabel === 'ungh.cc mirror') {
           text = 'api.github.com is blocked or rate-limited on this network, so the file list came from the ungh.cc mirror. Everything works normally.';
         } else if (lastSourceLabel === 'saved list') {
           text = `GitHub and its mirrors are unreachable from this network, so this is the last file list saved on this device (or the bundled copy from ${CONFIG.snapshotTaken}). Opening a bookmarklet still loads its HTML from GitHub.`;
@@ -5555,5 +5581,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac92a8aca2edef',t:'MTc5NzQxMjQxNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac92a8aca2edef',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6aca9ae3c0eedef',t:'MTc5NzQxMzM1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6aca9ae3c0eedef',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
