@@ -6,30 +6,43 @@
   <title>Bookmarklet Directory — ToasterGG</title>
   <style>
     :root {
-      --bg: #0b0f1a;
-      --bg-elevated: #111726;
-      --surface: #151c2e;
-      --surface-hover: #1b243b;
-      --surface-active: #202b46;
-      --border: #252f4a;
-      --border-strong: #374569;
-      --text: #edf1fa;
-      --text-secondary: #9aa7c4;
-      --text-muted: #6c7a99;
-      --accent: #d4b038;
-      --accent-hover: #e2c04d;
-      --accent-soft: rgba(212, 176, 56, 0.14);
-      --accent-border: rgba(212, 176, 56, 0.38);
-      --success: #34d399;
-      --success-soft: rgba(52, 211, 153, 0.14);
-      --success-border: rgba(52, 211, 153, 0.38);
+      --bg: #070b14;
+      --bg-elevated: #0d1322;
+      --surface: #121a2d;
+      --surface-hover: #18233c;
+      --surface-active: #1e2c4a;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent: #eab308;
+      --accent-hover: #facc15;
+      --accent-soft: rgba(234, 179, 8, 0.14);
+      --accent-border: rgba(234, 179, 8, 0.4);
+
+      --new-green: #34d399;
+      --new-green-bright: #6ee7b7;
+      --new-green-soft: rgba(16, 185, 129, 0.16);
+      --new-green-border: rgba(52, 211, 153, 0.52);
+      --new-green-glow: rgba(16, 185, 129, 0.18);
+
+      --dir-blue: #60a5fa;
+      --dir-blue-soft: rgba(96, 165, 250, 0.14);
+      --dir-blue-border: rgba(96, 165, 250, 0.36);
+
       --danger: #f87171;
       --danger-soft: rgba(248, 113, 113, 0.12);
       --danger-border: rgba(248, 113, 113, 0.35);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.62);
+
       --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
@@ -48,104 +61,554 @@
       font-family: var(--font-sans);
       background-color: var(--bg);
       background-image:
-        radial-gradient(ellipse 80% 50% at 50% -12%, rgba(212, 176, 56, 0.10), transparent 65%),
-        radial-gradient(ellipse 60% 45% at 85% 15%, rgba(74, 143, 255, 0.07), transparent 60%);
+        radial-gradient(ellipse 70% 42% at 15% -5%, rgba(16, 185, 129, 0.11), transparent 62%),
+        radial-gradient(ellipse 65% 40% at 85% -10%, rgba(234, 179, 8, 0.10), transparent 60%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
       color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      padding: 32px 20px 64px;
     }
 
-    .container {
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 11, 20, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
       width: 100%;
-      max-width: 920px;
+      max-width: 1200px;
       margin: 0 auto;
-    }
-
-    /* Header */
-    .header {
+      padding: 14px 24px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 22px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
+      min-width: 0;
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(145deg, rgba(212, 176, 56, 0.22), rgba(212, 176, 56, 0.06));
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(234, 179, 8, 0.28), rgba(16, 185, 129, 0.14));
       border: 1px solid var(--accent-border);
+      box-shadow: 0 0 22px rgba(234, 179, 8, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent);
+      color: var(--accent-hover);
       flex-shrink: 0;
     }
 
+    .brand-text {
+      min-width: 0;
+    }
+
     .brand-text h1 {
-      font-size: 1.5rem;
+      font-size: 1.18rem;
       font-weight: 700;
       letter-spacing: -0.025em;
       color: var(--text);
       line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .repo-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 0.85rem;
+      gap: 5px;
+      margin-top: 2px;
+      font-size: 0.78rem;
       color: var(--text-secondary);
       text-decoration: none;
       transition: color 0.15s ease;
     }
 
     .repo-link:hover {
-      color: var(--accent);
+      color: var(--accent-hover);
     }
 
-    .header-meta {
+    .topbar-actions {
       display: flex;
       align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+      border-color: var(--accent);
+      color: #090d16;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(234, 179, 8, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #fde047, var(--accent-hover));
+      border-color: var(--accent-hover);
+      color: #090d16;
+    }
+
+    .btn-primary.copied {
+      background: linear-gradient(180deg, var(--new-green-bright), var(--new-green));
+      border-color: var(--new-green);
+      color: #052e16;
+      box-shadow: 0 6px 18px rgba(52, 211, 153, 0.24);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .btn-drag {
+      background: var(--accent-soft);
+      border: 1px dashed var(--accent-border);
+      color: var(--accent-hover);
+      cursor: grab;
+    }
+
+    .btn-drag:hover {
+      background: rgba(234, 179, 8, 0.22);
+      border-color: var(--accent);
+      color: #fef08a;
+    }
+
+    .btn-drag:active {
+      cursor: grabbing;
+    }
+
+    .btn-run {
+      background: linear-gradient(180deg, #34d399, #10b981);
+      border-color: #10b981;
+      color: #052e16;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.24);
+    }
+
+    .btn-run:hover:not(:disabled) {
+      background: linear-gradient(180deg, #6ee7b7, #34d399);
+      border-color: #34d399;
+      color: #052e16;
+    }
+
+    .spinner-dark {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(5, 46, 22, 0.25);
+      border-top-color: #052e16;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* Fullscreen Run-Now Overlay */
+    .runner-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 2147483640;
+      background: #000;
+      display: none;
+    }
+
+    .runner-layer.active {
+      display: block;
+    }
+
+    .runner-frame-host {
+      width: 100%;
+      height: 100%;
+    }
+
+    .runner-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #000;
+    }
+
+    .runner-dock {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 2147483647;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(13, 19, 34, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0.32;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .runner-dock:hover,
+    .runner-dock:focus-within {
+      opacity: 1;
+    }
+
+    .runner-dock-btn,
+    .runner-dock-hide {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .runner-dock-btn {
+      padding: 0 11px;
+    }
+
+    .runner-dock-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .runner-dock-hide {
+      width: 28px;
+      color: var(--text-secondary);
+    }
+
+    .runner-dock-hide:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .btn-changelog {
+      position: relative;
+    }
+
+    .btn-changelog.has-unread {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: #fef08a;
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.14);
+    }
+
+    .btn-changelog.has-unread:hover {
+      border-color: var(--accent);
+      background: rgba(234, 179, 8, 0.22);
+    }
+
+    .changelog-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-hover);
+      box-shadow: 0 0 9px rgba(250, 204, 21, 0.85);
+      flex-shrink: 0;
+    }
+
+    .btn-changelog.has-unread .changelog-dot {
+      display: inline-block;
+    }
+
+    .spinning svg {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main Workspace Layout */
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Sidebar Rail */
+    .sidebar {
+      position: sticky;
+      top: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rail-card {
+      background: linear-gradient(180deg, rgba(18, 26, 45, 0.92), rgba(13, 19, 34, 0.94));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .count-pill {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      background: var(--surface);
+    .stat-tile {
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 11, 20, 0.58);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    /* Data-source notice (mirror / snapshot fallback) */
+    .stat-tile.is-new-stat {
+      border-color: rgba(52, 211, 153, 0.25);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.11), rgba(7, 11, 20, 0.62));
+    }
+
+    .stat-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+
+    .stat-tile.is-new-stat.has-items .stat-value {
+      color: var(--new-green);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .rail-section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .filter-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.87rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--surface-active);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .filter-btn.filter-new.active {
+      background: var(--new-green-soft);
+      border-color: var(--new-green-border);
+      color: #d1fae5;
+    }
+
+    .filter-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .new-indicator-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--new-green);
+      box-shadow: 0 0 9px rgba(52, 211, 153, 0.8);
+      flex-shrink: 0;
+    }
+
+    .filter-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.55);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .filter-btn.filter-new .filter-count.has-new {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--new-green-border);
+      color: var(--new-green-bright);
+    }
+
+    .mark-all-btn {
+      margin-top: 10px;
+      width: 100%;
+      height: 34px;
+      font-size: 0.78rem;
+      color: var(--new-green);
+      border-color: rgba(52, 211, 153, 0.28);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .mark-all-btn:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--new-green-border);
+      color: var(--new-green-bright);
+    }
+
+    /* Bold Google.com Requirement Card */
+    .google-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 14px 15px;
+      background: linear-gradient(155deg, rgba(234, 179, 8, 0.15), rgba(234, 179, 8, 0.05));
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      color: var(--text);
+      font-size: 0.84rem;
+      line-height: 1.48;
+    }
+
+    .google-note.modal-note {
+      margin-top: 14px;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .google-note svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent-hover);
+    }
+
+    .google-note strong {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .google-note a {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .google-note a:hover {
+      color: #fef08a;
+    }
+
+    /* Data-source notice */
     .source-note {
       display: none;
       align-items: flex-start;
       gap: 9px;
-      margin: -6px 0 18px;
-      padding: 10px 13px;
-      font-size: 0.78rem;
+      padding: 11px 13px;
+      font-size: 0.77rem;
       line-height: 1.45;
       color: var(--text-secondary);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-md);
     }
 
     .source-note.visible {
@@ -155,32 +618,39 @@
     .source-note.is-warning {
       background: var(--accent-soft);
       border-color: var(--accent-border);
-      color: #e8d79a;
+      color: #fef08a;
     }
 
     .source-note svg {
       flex-shrink: 0;
-      margin-top: 1px;
-      color: var(--accent);
+      margin-top: 2px;
+      color: var(--accent-hover);
     }
 
-    /* Toolbar */
-    .toolbar {
+    /* Main Stage */
+    .main-stage {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Command Control Bar */
+    .control-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      margin-bottom: 18px;
     }
 
     .search-wrap {
       position: relative;
-      flex: 1 1 240px;
+      flex: 1 1 260px;
     }
 
     .search-icon {
       position: absolute;
-      left: 13px;
+      left: 14px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
@@ -190,8 +660,8 @@
 
     .search-input {
       width: 100%;
-      height: 42px;
-      padding: 0 38px 0 40px;
+      height: 44px;
+      padding: 0 42px 0 42px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -214,7 +684,7 @@
 
     .search-kbd {
       position: absolute;
-      right: 11px;
+      right: 12px;
       top: 50%;
       transform: translateY(-50%);
       font-family: var(--font-mono);
@@ -222,99 +692,50 @@
       color: var(--text-muted);
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 1px 6px;
+      border-radius: 6px;
+      padding: 2px 7px;
       pointer-events: none;
     }
 
-    .btn {
+    .control-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .seg-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      height: 42px;
-      padding: 0 16px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+      gap: 6px;
+      height: 36px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
-      text-decoration: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
-      user-select: none;
     }
 
-    .btn:hover:not(:disabled) {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0b0f1a;
-      font-weight: 600;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-      color: #0b0f1a;
-    }
-
-    .btn-primary.copied {
-      background: var(--success);
-      border-color: var(--success);
-      color: #052e16;
-    }
-
-    .btn-ghost {
-      background: transparent;
-      border-color: var(--border);
-      color: var(--text-secondary);
-    }
-
-    .btn-ghost:hover:not(:disabled) {
+    .seg-btn:hover {
       color: var(--text);
-      background: var(--surface-hover);
     }
 
-    .btn-drag {
-      background: var(--accent-soft);
-      border: 1px dashed var(--accent-border);
-      color: var(--accent);
-      cursor: grab;
-    }
-
-    .btn-drag:hover {
-      background: rgba(212, 176, 56, 0.22);
-      border-color: var(--accent);
-      color: var(--accent-hover);
-    }
-
-    .btn-drag:active {
-      cursor: grabbing;
-    }
-
-    .spinning svg {
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .seg-btn.active {
+      background: var(--surface-active);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 
     /* Breadcrumbs */
@@ -323,8 +744,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 16px;
-      padding: 8px 12px;
+      padding: 9px 14px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -338,9 +758,10 @@
     .crumb-btn {
       background: none;
       border: none;
-      color: var(--accent);
+      color: var(--accent-hover);
       font-family: inherit;
       font-size: inherit;
+      font-weight: 500;
       cursor: pointer;
       padding: 2px 4px;
       border-radius: 4px;
@@ -356,58 +777,128 @@
 
     .crumb-current {
       color: var(--text);
-      font-weight: 500;
+      font-weight: 600;
       padding: 2px 4px;
     }
 
-    /* Directory Grid */
+    /* Stage Header */
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+    }
+
+    .stage-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .count-pill {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Directory Grid & List Views */
     .directory-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 13px;
+    }
+
+    .directory-grid.is-list {
+      grid-template-columns: 1fr;
+      gap: 9px;
     }
 
     .item-card {
       position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: space-between;
       gap: 14px;
       width: 100%;
-      padding: 16px 18px;
-      background: var(--surface);
+      min-height: 118px;
+      padding: 16px 17px;
+      background: linear-gradient(180deg, rgba(20, 29, 50, 0.94), rgba(14, 21, 37, 0.96));
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       color: var(--text);
       font-family: inherit;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      overflow: hidden;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .item-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      pointer-events: none;
     }
 
     .item-card:hover {
-      background: var(--surface-hover);
-      border-color: var(--accent-border);
+      background: linear-gradient(180deg, rgba(27, 39, 67, 0.98), rgba(18, 27, 47, 0.98));
+      border-color: var(--border-strong);
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--shadow-md);
     }
 
     .item-card:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--accent-hover);
       outline-offset: 2px;
+    }
+
+    /* Green Highlight for Unopened / New Bookmarks */
+    .item-card.is-new {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0.07) 48%, rgba(14, 21, 37, 0.97) 100%);
+      border-color: var(--new-green-border);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.14), 0 10px 26px var(--new-green-glow);
+    }
+
+    .item-card.is-new::before {
+      height: 2px;
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.85), rgba(110, 231, 183, 0.35), transparent);
+    }
+
+    .item-card.is-new:hover {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0.10) 52%, rgba(20, 30, 52, 0.98) 100%);
+      border-color: var(--new-green);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.26), 0 14px 32px rgba(16, 185, 129, 0.26);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
     }
 
     .item-icon {
       width: 40px;
       height: 40px;
-      border-radius: 10px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      background: var(--bg-elevated);
+      background: rgba(7, 11, 20, 0.65);
       border: 1px solid var(--border);
-      color: var(--accent);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      color: var(--accent-hover);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .item-card:hover .item-icon {
@@ -415,13 +906,63 @@
       border-color: var(--accent-border);
     }
 
+    .item-card.is-new .item-icon {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--new-green-border);
+      color: var(--new-green-bright);
+    }
+
+    .item-card.is-new:hover .item-icon {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--new-green);
+      color: #ecfdf5;
+    }
+
     .item-card.is-dir .item-icon {
-      color: #60a5fa;
+      color: var(--dir-blue);
     }
 
     .item-card.is-dir:hover .item-icon {
-      background: rgba(96, 165, 250, 0.14);
-      border-color: rgba(96, 165, 250, 0.35);
+      background: var(--dir-blue-soft);
+      border-color: var(--dir-blue-border);
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .new-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid var(--new-green-border);
+      color: var(--new-green-bright);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .new-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--new-green);
+      box-shadow: 0 0 7px rgba(52, 211, 153, 0.9);
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
     }
 
     .item-body {
@@ -430,18 +971,27 @@
     }
 
     .item-name {
-      font-size: 0.98rem;
+      font-size: 1rem;
       font-weight: 600;
       color: var(--text);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .item-card.is-new .item-name {
+      color: #ecfdf5;
     }
 
     .item-sub {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-muted);
       margin-top: 2px;
+    }
+
+    .item-card.is-new .item-sub {
+      color: #a7f3d0;
     }
 
     .item-chevron {
@@ -452,13 +1002,37 @@
     }
 
     .item-card:hover .item-chevron {
-      color: var(--accent);
-      transform: translateX(2px);
+      color: var(--accent-hover);
+      transform: translateX(3px);
     }
 
-    /* States (loading, empty, error) */
+    .item-card.is-new .item-chevron {
+      color: var(--new-green);
+    }
+
+    /* Compact List View overrides */
+    .directory-grid.is-list .item-card {
+      flex-direction: row;
+      align-items: center;
+      min-height: 68px;
+      padding: 13px 16px;
+      gap: 14px;
+    }
+
+    .directory-grid.is-list .card-top {
+      width: auto;
+      align-items: center;
+    }
+
+    .directory-grid.is-list .card-bottom {
+      flex: 1;
+      min-width: 0;
+      align-items: center;
+    }
+
+    /* Skeleton & State Panels */
     .skeleton-card {
-      height: 74px;
+      height: 118px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: linear-gradient(
@@ -469,6 +1043,10 @@
       );
       background-size: 200% 100%;
       animation: shimmer 1.4s ease-in-out infinite;
+    }
+
+    .directory-grid.is-list .skeleton-card {
+      height: 68px;
     }
 
     @keyframes shimmer {
@@ -483,8 +1061,8 @@
       justify-content: center;
       text-align: center;
       gap: 10px;
-      padding: 48px 24px;
-      background: var(--surface);
+      padding: 52px 24px;
+      background: linear-gradient(180deg, rgba(18, 26, 45, 0.9), rgba(13, 19, 34, 0.94));
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
     }
@@ -495,9 +1073,9 @@
     }
 
     .state-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -532,14 +1110,14 @@
       justify-content: center;
     }
 
-    /* Modal Backdrop & Dialog */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: rgba(5, 8, 15, 0.74);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(3, 6, 14, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -556,8 +1134,8 @@
 
     .modal {
       width: 100%;
-      max-width: 640px;
-      background: var(--bg-elevated);
+      max-width: 650px;
+      background: linear-gradient(180deg, #131c31, #0d1322);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lg);
@@ -598,7 +1176,7 @@
       max-width: 100%;
       margin-top: 4px;
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       text-decoration: none;
       overflow: hidden;
@@ -608,7 +1186,14 @@
     }
 
     .modal-raw-url:hover {
-      color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .modal-close {
@@ -650,7 +1235,7 @@
       width: 18px;
       height: 18px;
       border: 2px solid var(--border-strong);
-      border-top-color: var(--accent);
+      border-top-color: var(--accent-hover);
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
     }
@@ -676,17 +1261,17 @@
     }
 
     .code-label {
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--text-secondary);
     }
 
     .select-link {
       background: none;
       border: none;
-      color: var(--accent);
+      color: var(--accent-hover);
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 500;
@@ -700,14 +1285,14 @@
 
     .code-box {
       width: 100%;
-      height: 156px;
+      height: 152px;
       padding: 14px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       color: #dbe4f8;
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       line-height: 1.55;
       resize: vertical;
       outline: none;
@@ -728,51 +1313,12 @@
       margin-top: 16px;
     }
 
+    .modal-actions .btn {
+      height: 42px;
+    }
+
     .modal-actions .btn-primary {
       flex: 1 1 200px;
-    }
-
-    .google-note {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 12px 14px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      border-radius: var(--radius-md);
-      color: var(--text);
-      font-size: 0.88rem;
-      line-height: 1.45;
-    }
-
-    .google-note.page-note {
-      margin-bottom: 18px;
-    }
-
-    .google-note.modal-note {
-      margin-top: 14px;
-      font-size: 0.84rem;
-    }
-
-    .google-note svg {
-      flex-shrink: 0;
-      margin-top: 2px;
-      color: var(--accent);
-    }
-
-    .google-note strong {
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .google-note a {
-      color: var(--accent-hover);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-
-    .google-note a:hover {
-      color: #fff;
     }
 
     .modal-hint {
@@ -792,42 +1338,7 @@
       color: var(--text-secondary);
     }
 
-    /* Changelog button & modal */
-    .btn-changelog {
-      position: relative;
-    }
-
-    .btn-changelog.has-unread {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-    }
-
-    .btn-changelog.has-unread:hover {
-      border-color: var(--accent);
-      background: rgba(212, 176, 56, 0.2);
-    }
-
-    .changelog-dot {
-      display: none;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(212, 176, 56, 0.75);
-      flex-shrink: 0;
-    }
-
-    .btn-changelog.has-unread .changelog-dot {
-      display: inline-block;
-    }
-
-    .modal-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
+    /* Changelog viewer */
     .changelog-text {
       width: 100%;
       max-height: 60vh;
@@ -889,11 +1400,11 @@
       background: var(--surface-active);
       border: 1px solid var(--border-strong);
       color: var(--text);
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 500;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -910,17 +1421,55 @@
       display: none !important;
     }
 
-    @media (max-width: 560px) {
-      body {
-        padding: 20px 14px 48px;
+    /* Responsive: iPad Portrait & Mobile */
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 18px 16px 56px;
+      }
+
+      .sidebar {
+        position: static;
+        gap: 12px;
+      }
+
+      .filter-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .filter-btn {
+        width: auto;
+        flex: 1 1 auto;
+        padding: 8px 12px;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .topbar-inner {
+        padding: 12px 14px;
       }
 
       .brand-text h1 {
-        font-size: 1.28rem;
+        font-size: 1.04rem;
+      }
+
+      .repo-link span {
+        display: none;
+      }
+
+      .btn span.btn-label-hide-sm {
+        display: none;
       }
 
       .directory-grid {
         grid-template-columns: 1fr;
+      }
+
+      .control-bar {
+        gap: 8px;
       }
 
       .modal-header, .modal-body {
@@ -935,18 +1484,18 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
           </svg>
         </div>
         <div class="brand-text">
           <h1>Bookmarklet Directory</h1>
           <a id="repoLink" class="repo-link" href="https://github.com/ToasterGG/bookmarklet-directory/tree/main" target="_blank" rel="noopener noreferrer">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
             </svg>
             <span id="repoSlug">ToasterGG/bookmarklet-directory</span>
@@ -954,76 +1503,169 @@
         </div>
       </div>
 
-      <div class="header-meta">
+      <div class="topbar-actions">
+        <button id="changelogBtn" class="btn btn-changelog" type="button" title="View Changelog file from this folder">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <line x1="10" y1="9" x2="8" y2="9"></line>
+          </svg>
+          <span>Changelog</span>
+          <span class="changelog-dot" aria-hidden="true"></span>
+        </button>
+
+        <button id="refreshBtn" class="btn" type="button" title="Reload files from GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span class="btn-label-hide-sm">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Left Sidebar Rail -->
+    <aside class="sidebar" aria-label="Directory controls and info">
+      <div class="rail-card">
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span id="statTotal" class="stat-value">—</span>
+            <span class="stat-label">Total</span>
+          </div>
+          <div id="statNewTile" class="stat-tile is-new-stat">
+            <span id="statNew" class="stat-value">—</span>
+            <span class="stat-label">New</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-card">
+        <div class="rail-section-label">Browse</div>
+        <div class="filter-nav" role="tablist" aria-label="Filter bookmarklets by status">
+          <button id="filterAllBtn" class="filter-btn active" type="button" role="tab" aria-selected="true">
+            <span class="filter-btn-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>All</span>
+            </span>
+            <span id="filterAllCount" class="filter-count">0</span>
+          </button>
+
+          <button id="filterNewBtn" class="filter-btn filter-new" type="button" role="tab" aria-selected="false">
+            <span class="filter-btn-left">
+              <span class="new-indicator-dot" aria-hidden="true"></span>
+              <span>New</span>
+            </span>
+            <span id="filterNewCount" class="filter-count">0</span>
+          </button>
+
+          <button id="filterOpenedBtn" class="filter-btn" type="button" role="tab" aria-selected="false">
+            <span class="filter-btn-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Opened</span>
+            </span>
+            <span id="filterOpenedCount" class="filter-count">0</span>
+          </button>
+        </div>
+
+        <button id="markAllOpenedBtn" class="btn mark-all-btn hidden" type="button" title="Clear green highlights for all current bookmarklets">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Mark all as opened</span>
+        </button>
+      </div>
+
+      <div class="google-note" role="note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span><strong>Note: Bookmarklets must be run on <a href="https://www.google.com" target="_blank" rel="noopener noreferrer">google.com</a> or else they will not work as intended / will not work.</strong></span>
+      </div>
+
+      <div id="sourceNote" class="source-note" role="status" aria-live="polite">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span id="sourceNoteText"></span>
+      </div>
+    </aside>
+
+    <!-- Main Content Stage -->
+    <div class="main-stage">
+      <div class="control-bar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search bookmarklets..."
+            autocomplete="off"
+            aria-label="Filter bookmarklets by name"
+          >
+          <span class="search-kbd" aria-hidden="true">/</span>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Sort order">
+          <button id="sortNewBtn" class="seg-btn active" type="button" title="Show unopened bookmarklets first">New first</button>
+          <button id="sortAlphaBtn" class="seg-btn" type="button" title="Sort alphabetically">A–Z</button>
+        </div>
+
+        <div class="control-group" role="group" aria-label="Layout view">
+          <button id="viewGridBtn" class="seg-btn active" type="button" aria-label="Grid view" title="Grid view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </button>
+          <button id="viewListBtn" class="seg-btn" type="button" aria-label="List view" title="Compact list view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav id="breadcrumbs" class="breadcrumbs" aria-label="Directory path"></nav>
+
+      <div class="stage-header">
+        <h2 id="stageTitle" class="stage-title">All Bookmarklets</h2>
         <span id="countPill" class="count-pill">Loading...</span>
       </div>
-    </header>
 
-    <div class="google-note page-note" role="note">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-        <line x1="12" y1="9" x2="12" y2="13"></line>
-        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-      </svg>
-      <span><strong>Note: Bookmarklets must be run on <a href="https://www.google.com" target="_blank" rel="noopener noreferrer">google.com</a> or else they will not work as intended / will not work.</strong></span>
+      <main id="contentArea" aria-live="polite"></main>
     </div>
-
-    <div class="toolbar">
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </span>
-        <input
-          id="searchInput"
-          class="search-input"
-          type="search"
-          placeholder="Filter bookmarklets by name..."
-          autocomplete="off"
-          aria-label="Filter bookmarklets by name"
-        >
-        <span class="search-kbd" aria-hidden="true">/</span>
-      </div>
-
-      <button id="changelogBtn" class="btn btn-changelog" type="button" title="View Changelog file from this folder">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-          <line x1="10" y1="9" x2="8" y2="9"></line>
-        </svg>
-        <span>Changelog</span>
-        <span class="changelog-dot" aria-hidden="true"></span>
-      </button>
-
-      <button id="refreshBtn" class="btn" type="button" title="Reload files from GitHub">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <polyline points="1 20 1 14 7 14"></polyline>
-          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-        </svg>
-        <span>Refresh</span>
-      </button>
-    </div>
-
-    <nav id="breadcrumbs" class="breadcrumbs" aria-label="Directory path"></nav>
-
-    <div id="sourceNote" class="source-note" role="status" aria-live="polite">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="16" x2="12" y2="12"></line>
-        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-      </svg>
-      <span id="sourceNoteText"></span>
-    </div>
-
-    <main id="contentArea" aria-live="polite"></main>
   </div>
 
-  <!-- Bookmarklet Menu Modal -->
+  <!-- Bookmarklet Modal -->
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal">
       <div class="modal-header">
@@ -1031,7 +1673,7 @@
           <h2 id="modalTitle" class="modal-title">Bookmarklet</h2>
           <a id="modalRawUrl" class="modal-raw-url hidden" href="#" target="_blank" rel="noopener noreferrer"></a>
         </div>
-        <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close menu">
+        <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close modal">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1042,7 +1684,7 @@
       <div class="modal-body">
         <div id="modalLoading" class="modal-loading hidden">
           <span class="spinner" aria-hidden="true"></span>
-          <span>Fetching raw URL from directory...</span>
+          <span>Fetching raw URL from GitHub...</span>
         </div>
 
         <div id="modalError" class="modal-error hidden">
@@ -1057,21 +1699,30 @@
             <label for="codeBox" class="code-label">Bookmarklet Code</label>
             <button id="selectAllBtn" class="select-link" type="button">Select all</button>
           </div>
-          <textarea id="codeBox" class="code-box" readonly spellcheck="false"></textarea>
+
+          <textarea id="codeBox" class="code-box" readonly spellcheck="false" aria-label="Bookmarklet JavaScript code"></textarea>
 
           <div class="modal-actions">
+            <button id="runNowBtn" class="btn btn-run" type="button" title="Hide the directory and run this bookmarklet right now">
+              <svg id="runNowPlayIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span id="runNowSpinner" class="spinner-dark hidden" aria-hidden="true"></span>
+              <span id="runNowLabel">Run Now</span>
+            </button>
+
             <button id="copyBtn" class="btn btn-primary" type="button">
               <svg id="copyIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
               </svg>
-              <svg id="checkIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg id="checkIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
               <span id="copyBtnLabel">Copy to Clipboard</span>
             </button>
 
-            <a id="dragLink" class="btn btn-drag" href="#" draggable="true" title="Drag this button onto your browser's bookmarks bar">
+            <a id="dragLink" class="btn btn-drag" href="#" title="Drag this button to your bookmarks bar">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
               </svg>
@@ -1085,16 +1736,16 @@
               <line x1="12" y1="9" x2="12" y2="13"></line>
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
-            <span><strong>Note: This bookmarklet must be run on <a href="https://www.google.com" target="_blank" rel="noopener noreferrer">google.com</a> or else it will not work as intended / will not work.</strong></span>
+            <span><strong>Important: This bookmarklet must be run on <a href="https://www.google.com" target="_blank" rel="noopener noreferrer">google.com</a> or else it will not work as intended / will not work.</strong></span>
           </div>
 
           <div class="modal-hint">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="16" x2="12" y2="12"></line>
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
-            <span>Click <strong>Copy to Clipboard</strong> and paste the code into a new bookmark's URL field, or drag the bookmark button straight onto your bookmarks bar.</span>
+            <span>Click <strong>Run Now</strong> to hide the directory and launch immediately without adding a bookmark, or click <strong>Copy to Clipboard</strong> / drag onto your bookmarks bar to save it.</span>
           </div>
         </div>
       </div>
@@ -1158,6 +1809,26 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Fullscreen Run-Now Overlay -->
+  <div id="runnerLayer" class="runner-layer" aria-hidden="true">
+    <div id="runnerFrameHost" class="runner-frame-host"></div>
+    <div id="runnerDock" class="runner-dock">
+      <button id="runnerBackBtn" class="runner-dock-btn" type="button" title="Return to Bookmarklet Directory">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Directory</span>
+      </button>
+      <button id="runnerHideDockBtn" class="runner-dock-hide" type="button" aria-label="Hide floating return button" title="Hide this button">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -1226,7 +1897,6 @@
               hash: String(topLoc.hash || ''),
             };
           } catch {
-            // Cross-origin iframe (e.g. live preview or sandboxed file viewer) — skip guard.
             const selfLoc = window.location;
             if (!selfLoc || isPreviewOrLocalLocation(selfLoc)) return null;
             if (String(selfLoc.origin || '') === 'null') return null;
@@ -1281,12 +1951,11 @@
           }
         };
 
-        const pageEl = document.querySelector('.page');
-        if (pageEl) pageEl.classList.add('hidden');
+        const topbarEl = document.querySelector('.topbar');
+        if (topbarEl) topbarEl.classList.add('hidden');
+        const shellEl = document.querySelector('.app-shell');
+        if (shellEl) shellEl.classList.add('hidden');
 
-        // Render an un-blockable popup dialog with a real user-activated OK button
-        // (<a target="_top"> + JS location.assign) so top-level redirection always works
-        // on iPad Safari and desktop browsers, including inside document.write() iframes.
         const overlay = document.createElement('div');
         overlay.className = 'modal-backdrop open';
         overlay.setAttribute('role', 'alertdialog');
@@ -1366,9 +2035,6 @@
           'changelog.md',
           'changelog.txt',
         ]),
-        // Bundled copy of the repo root, refreshed on 2026-12-10. It is only used when
-        // every live source is blocked (school networks often block api.github.com and
-        // cache file listings for hours), so the directory always shows every file.
         snapshotTaken: '10 Dec 2026',
         snapshot: [
           'Chess',
@@ -1404,28 +2070,111 @@
       let currentPath = '';
       let currentItems = [];
       let activeItem = null;
+      let activeRawUrl = '';
       let activeModalRequestId = 0;
+      let activeRunRequestId = 0;
+      let activeRunnerBlobUrl = null;
       let activeChangelogRequestId = 0;
       let activeChangelogCheckId = 0;
       let copyResetTimer = null;
       let toastTimer = null;
       let lastFocusedElement = null;
       let lastSourceLabel = '';
+      let activeFilter = 'all'; // 'all' | 'new' | 'opened'
+      let activeSort = 'new';   // 'new' | 'alpha'
+      let activeView = 'grid';  // 'grid' | 'list'
 
       const directoryCache = new Map();
       const resolvedUrlCache = new Map();
       const changelogEntryByDir = new Map();
       const changelogCache = new Map();
 
+      // Per-device opened-bookmark tracking (new / unopened bookmarks get green highlight)
+      const OPENED_BOOKMARKS_KEY = 'bm_opened_bookmarks_v1';
+      const openedBookmarksMemory = new Set();
+
+      function getOpenedBookmarkKey(itemPath) {
+        return `${CONFIG.owner}/${CONFIG.repo}@${CONFIG.branch}:${itemPath}`;
+      }
+
+      function readOpenedBookmarksMap() {
+        try {
+          const raw = localStorage.getItem(OPENED_BOOKMARKS_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function isBookmarkOpened(itemPath) {
+        const key = getOpenedBookmarkKey(itemPath);
+        if (openedBookmarksMemory.has(key)) return true;
+        const map = readOpenedBookmarksMap();
+        return Boolean(map[key]);
+      }
+
+      function isBookmarkNew(item) {
+        return Boolean(item && item.type === 'file' && !isBookmarkOpened(item.path));
+      }
+
+      function markBookmarkOpened(itemPath) {
+        const key = getOpenedBookmarkKey(itemPath);
+        openedBookmarksMemory.add(key);
+        try {
+          const map = readOpenedBookmarksMap();
+          map[key] = 1;
+          localStorage.setItem(OPENED_BOOKMARKS_KEY, JSON.stringify(map));
+        } catch {
+          // Private mode fallback: openedBookmarksMemory still covers this session.
+        }
+      }
+
+      function markAllCurrentBookmarksOpened() {
+        const files = currentItems.filter((item) => item.type === 'file');
+        if (files.length === 0) return;
+        const map = readOpenedBookmarksMap();
+        for (const item of files) {
+          const key = getOpenedBookmarkKey(item.path);
+          openedBookmarksMemory.add(key);
+          map[key] = 1;
+        }
+        try {
+          localStorage.setItem(OPENED_BOOKMARKS_KEY, JSON.stringify(map));
+        } catch {
+          // Ignore storage errors
+        }
+        renderDirectoryList();
+        showToast('Marked all current bookmarklets as opened');
+      }
+
       // DOM elements
       const contentArea = document.getElementById('contentArea');
       const countPill = document.getElementById('countPill');
+      const stageTitle = document.getElementById('stageTitle');
       const searchInput = document.getElementById('searchInput');
       const changelogBtn = document.getElementById('changelogBtn');
       const refreshBtn = document.getElementById('refreshBtn');
       const breadcrumbsEl = document.getElementById('breadcrumbs');
       const sourceNote = document.getElementById('sourceNote');
       const sourceNoteText = document.getElementById('sourceNoteText');
+
+      const statTotal = document.getElementById('statTotal');
+      const statNew = document.getElementById('statNew');
+      const statNewTile = document.getElementById('statNewTile');
+      const filterAllBtn = document.getElementById('filterAllBtn');
+      const filterNewBtn = document.getElementById('filterNewBtn');
+      const filterOpenedBtn = document.getElementById('filterOpenedBtn');
+      const filterAllCount = document.getElementById('filterAllCount');
+      const filterNewCount = document.getElementById('filterNewCount');
+      const filterOpenedCount = document.getElementById('filterOpenedCount');
+      const markAllOpenedBtn = document.getElementById('markAllOpenedBtn');
+
+      const sortNewBtn = document.getElementById('sortNewBtn');
+      const sortAlphaBtn = document.getElementById('sortAlphaBtn');
+      const viewGridBtn = document.getElementById('viewGridBtn');
+      const viewListBtn = document.getElementById('viewListBtn');
 
       const modalBackdrop = document.getElementById('modalBackdrop');
       const modalTitle = document.getElementById('modalTitle');
@@ -1438,12 +2187,24 @@
       const modalContent = document.getElementById('modalContent');
       const codeBox = document.getElementById('codeBox');
       const selectAllBtn = document.getElementById('selectAllBtn');
+      const runNowBtn = document.getElementById('runNowBtn');
+      const runNowPlayIcon = document.getElementById('runNowPlayIcon');
+      const runNowSpinner = document.getElementById('runNowSpinner');
+      const runNowLabel = document.getElementById('runNowLabel');
       const copyBtn = document.getElementById('copyBtn');
       const copyIcon = document.getElementById('copyIcon');
       const checkIcon = document.getElementById('checkIcon');
       const copyBtnLabel = document.getElementById('copyBtnLabel');
       const dragLink = document.getElementById('dragLink');
       const dragLinkLabel = document.getElementById('dragLinkLabel');
+
+      const runnerLayer = document.getElementById('runnerLayer');
+      const runnerFrameHost = document.getElementById('runnerFrameHost');
+      const runnerDock = document.getElementById('runnerDock');
+      const runnerBackBtn = document.getElementById('runnerBackBtn');
+      const runnerHideDockBtn = document.getElementById('runnerHideDockBtn');
+      const topbarEl = document.querySelector('.topbar');
+      const appShellEl = document.querySelector('.app-shell');
 
       const changelogBackdrop = document.getElementById('changelogBackdrop');
       const changelogTitle = document.getElementById('changelogTitle');
@@ -1595,8 +2356,6 @@
         return `https://ungh.cc/repos/${encodeURIComponent(CONFIG.owner)}/${encodeURIComponent(CONFIG.repo)}/files/${encodeURIComponent(CONFIG.branch)}`;
       }
 
-      // fetch() with a hard timeout: blocked school-network domains can otherwise hang
-      // for a minute or more before failing.
       function fetchWithTimeout(url, options = {}) {
         if (typeof AbortController === 'undefined') return fetch(url, options);
         const controller = new AbortController();
@@ -1613,7 +2372,6 @@
         );
       }
 
-      // Resolves with the first fulfilled promise; rejects once every promise failed.
       function firstSuccess(promises) {
         return new Promise((resolve, reject) => {
           let pending = promises.length;
@@ -1634,8 +2392,6 @@
         });
       }
 
-      // Fallback listing via ungh.cc (a CORS-enabled GitHub read proxy that is usually not
-      // blocked by school filters and is never stale, unlike data.jsdelivr.com).
       async function fetchDirectoryViaUngh(dirPath, bypassCache = false) {
         const res = await fetchWithTimeout(buildUnghFilesUrl(), {
           cache: bypassCache ? 'no-store' : 'default',
@@ -1681,8 +2437,6 @@
         return sortEntries(rawItems);
       }
 
-      // Last successful listing saved on this device (survives reloads and works offline,
-      // unlike sessionStorage). Lets the school iPad show a fresh list saved at home.
       const LAST_GOOD_KEY = 'bm_last_good_v2';
 
       function readLastGoodList() {
@@ -1715,11 +2469,10 @@
             })
           );
         } catch {
-          // Storage unavailable (private mode / blocked) — the snapshot still covers us.
+          // Ignore storage errors
         }
       }
 
-      // Bundled copy of the repo root, used when every network source is blocked.
       function buildSnapshotItems(dirPath) {
         const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
         if (clean) return [];
@@ -1733,8 +2486,6 @@
         );
       }
 
-      // Union of whatever the stale mirror returned, the last good list saved on this
-      // device, and the bundled snapshot — so a filtered network can never hide files.
       function mergeFallbackItems(items, dirPath) {
         const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
         const byPath = new Map((items || []).map((item) => [item.path, item]));
@@ -1772,7 +2523,7 @@
       }
 
       async function fetchDirectoryViaJsDelivr(dirPath, bypassCache = false) {
-        const res = await fetch(buildJsDelivrTreeUrl(), {
+        const res = await fetchWithTimeout(buildJsDelivrTreeUrl(), {
           cache: bypassCache ? 'no-store' : 'default',
         });
         if (!res.ok) {
@@ -1821,9 +2572,6 @@
           }
         }
 
-        // Two independent, always-fresh sources are raced in parallel: whichever answers
-        // first wins. School networks commonly block api.github.com (or share one IP that
-        // exhausts GitHub's 60 req/hr limit), which used to leave the page with no listing.
         const freshSources = [
           {
             label: 'GitHub API',
@@ -1875,8 +2623,6 @@
           errors.push(err);
         }
 
-        // Slow fallback: jsDelivr's file index (often cached for hours and can be stale,
-        // so it is always merged with the bundled snapshot below).
         if (!items) {
           try {
             items = await fetchDirectoryViaJsDelivr(dirPath, bypassCache);
@@ -1886,9 +2632,6 @@
           }
         }
 
-        // If no trustworthy, fresh source answered, fill in every known file from the
-        // last good list and the bundled snapshot so a filtered network can never
-        // shrink the list.
         if (!items || sourceLabel === 'jsDelivr index') {
           const before = items ? items.length : 0;
           const merged = mergeFallbackItems(items || [], dirPath);
@@ -1960,10 +2703,8 @@
 
         let rawUrl;
         if (/^https?:\/\/\S+$/i.test(firstLine)) {
-          // Standard bookmarklet-directory entry: file contains the raw GitHub URL
           rawUrl = normalizeGitHubUrl(firstLine);
         } else {
-          // Fallback if a file stores base64 directly instead of a URL pointer
           rawUrl = fileDownloadUrl;
         }
 
@@ -1971,6 +2712,7 @@
         return rawUrl;
       }
 
+      // Changelog fetching + per-device unread tracking
       async function fetchChangelogFileCandidate(candidatePath, downloadUrl, bypassCache = false) {
         const candidateUrls = [];
         const primary = downloadUrl || buildFallbackRawUrl(candidatePath);
@@ -1998,8 +2740,6 @@
             }
             if (res.status === 404) {
               saw404 = true;
-              // raw.githubusercontent.com is authoritative: if it says 404, no need
-              // to query CDN mirrors for this same filename.
               if (i === 0 && url.includes('raw.githubusercontent.com')) {
                 return { status: 'not_found' };
               }
@@ -2037,9 +2777,6 @@
           addCandidate(knownEntry.name, knownEntry.path, knownEntry.download_url);
         }
 
-        // If we are refreshing, or haven't seen an authoritative listing, or the known
-        // listing had no Changelog yet, directly probe Changelog (and common variants)
-        // so newly added files and school-iPad fallback sessions still work.
         if (bypassCache || !knownEntry) {
           for (const name of ['Changelog', 'changelog', 'Changelog.md', 'Changelog.txt']) {
             const candidatePath = clean ? `${clean}/${name}` : name;
@@ -2144,7 +2881,7 @@
           map[key] = sig;
           localStorage.setItem(CHANGELOG_SEEN_KEY, JSON.stringify(map));
         } catch {
-          // Ignore private-mode / storage quota errors; in-memory map still covers this session.
+          // Ignore storage errors
         }
       }
 
@@ -2167,7 +2904,6 @@
 
         setChangelogIndicator(false);
 
-        // If an authoritative directory listing confirmed no Changelog exists, skip probing.
         if (!bypassCache && changelogEntryByDir.has(clean) && changelogEntryByDir.get(clean) === null) {
           return;
         }
@@ -2186,6 +2922,7 @@
         }
       }
 
+      // Inline SVG helpers + contextual bookmarklet icons
       function createSvg(paths, size = 18) {
         const ns = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(ns, 'svg');
@@ -2207,6 +2944,82 @@
           svg.appendChild(el);
         }
         return svg;
+      }
+
+      function getBookmarkIconPaths(name) {
+        const lower = String(name || '').toLowerCase();
+        if (lower.includes('chess')) {
+          return [
+            ['path', { d: 'M5 19h14' }],
+            ['path', { d: 'M6 19l1-9 5 3 5-3 1 9' }],
+            ['path', { d: 'M12 4l2 4h-4l2-4z' }],
+          ];
+        }
+        if (lower.includes('ai') || lower.includes('sprout')) {
+          return [
+            ['path', { d: 'M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z' }],
+          ];
+        }
+        if (lower.includes('physics') || lower.includes('sandbox')) {
+          return [
+            ['path', { d: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z' }],
+            ['polyline', { points: '3.27 6.96 12 12.01 20.73 6.96' }],
+            ['line', { x1: '12', y1: '22.08', x2: '12', y2: '12' }],
+          ];
+        }
+        if (lower.includes('plane') || lower.includes('shooter')) {
+          return [
+            ['path', { d: 'M22 2L11 13' }],
+            ['polygon', { points: '22 2 15 22 11 13 2 9 22 2' }],
+          ];
+        }
+        if (lower.includes('world') || lower.includes('earth')) {
+          return [
+            ['circle', { cx: '12', cy: '12', r: '10' }],
+            ['line', { x1: '2', y1: '12', x2: '22', y2: '12' }],
+            ['path', { d: 'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z' }],
+          ];
+        }
+        if (lower.includes('cookie')) {
+          return [
+            ['circle', { cx: '12', cy: '12', r: '9' }],
+            ['circle', { cx: '9', cy: '10', r: '1' }],
+            ['circle', { cx: '15', cy: '9', r: '1' }],
+            ['circle', { cx: '14', cy: '15', r: '1' }],
+            ['circle', { cx: '9', cy: '15', r: '1' }],
+          ];
+        }
+        if (lower.includes('directory') || lower.includes('bookmark')) {
+          return [
+            ['polygon', { points: '12 2 2 7 12 12 22 7 12 2' }],
+            ['polyline', { points: '2 17 12 22 22 17' }],
+            ['polyline', { points: '2 12 12 17 22 12' }],
+          ];
+        }
+        if (lower.includes('tempo') || lower.includes('fast')) {
+          return [
+            ['polygon', { points: '13 2 3 14 12 14 11 22 21 10 12 10 13 2' }],
+          ];
+        }
+        if (
+          lower.includes('game') ||
+          lower.includes('pigg') ||
+          lower.includes('tanuki') ||
+          lower.includes('seraph') ||
+          lower.includes('gartic') ||
+          lower.includes('krillion')
+        ) {
+          return [
+            ['rect', { x: '2', y: '6', width: '20', height: '12', rx: '4' }],
+            ['line', { x1: '6', y1: '12', x2: '10', y2: '12' }],
+            ['line', { x1: '8', y1: '10', x2: '8', y2: '14' }],
+            ['circle', { cx: '15.5', cy: '11', r: '0.8' }],
+            ['circle', { cx: '17.5', cy: '13', r: '0.8' }],
+          ];
+        }
+        return [
+          ['path', { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' }],
+        ];
       }
 
       function renderBreadcrumbs() {
@@ -2253,11 +3066,11 @@
 
       function renderLoadingSkeleton() {
         const grid = document.createElement('div');
-        grid.className = 'directory-grid';
+        grid.className = activeView === 'list' ? 'directory-grid is-list' : 'directory-grid';
         for (let i = 0; i < 6; i++) {
-          const card = document.createElement('div');
-          card.className = 'skeleton-card';
-          grid.appendChild(card);
+          const skel = document.createElement('div');
+          skel.className = 'skeleton-card';
+          grid.appendChild(skel);
         }
         contentArea.replaceChildren(grid);
         countPill.textContent = 'Loading...';
@@ -2277,7 +3090,7 @@
 
         const title = document.createElement('div');
         title.className = 'state-title';
-        title.textContent = 'Unable to load directory';
+        title.textContent = 'Could not load repository files';
 
         const desc = document.createElement('p');
         desc.className = 'state-desc';
@@ -2286,103 +3099,200 @@
         const actions = document.createElement('div');
         actions.className = 'state-actions';
 
-        const retry = document.createElement('button');
-        retry.type = 'button';
-        retry.className = 'btn btn-primary';
-        retry.textContent = 'Retry';
-        retry.addEventListener('click', () => loadDirectory(currentPath, true));
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn btn-primary';
+        retryBtn.textContent = 'Retry';
+        retryBtn.addEventListener('click', () => loadDirectory(currentPath, true));
 
-        const openRepo = document.createElement('a');
-        openRepo.className = 'btn btn-ghost';
-        openRepo.href = `https://github.com/${CONFIG.owner}/${CONFIG.repo}/tree/${CONFIG.branch}`;
-        openRepo.target = '_blank';
-        openRepo.rel = 'noopener noreferrer';
-        openRepo.textContent = 'Open on GitHub';
+        const repoBtn = document.createElement('a');
+        repoBtn.className = 'btn btn-ghost';
+        repoBtn.href = `https://github.com/${CONFIG.owner}/${CONFIG.repo}/tree/${CONFIG.branch}`;
+        repoBtn.target = '_blank';
+        repoBtn.rel = 'noopener noreferrer';
+        repoBtn.textContent = 'Open on GitHub';
 
-        actions.append(retry, openRepo);
+        actions.append(retryBtn, repoBtn);
         panel.append(iconWrap, title, desc, actions);
         contentArea.replaceChildren(panel);
-        countPill.textContent = 'Offline';
+        countPill.textContent = 'Unavailable';
+      }
+
+      function renderEmptyState(titleText, descText, showReset) {
+        const panel = document.createElement('div');
+        panel.className = 'state-panel';
+
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'state-icon';
+        iconWrap.appendChild(createSvg([
+          ['path', { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' }],
+        ], 22));
+
+        const title = document.createElement('div');
+        title.className = 'state-title';
+        title.textContent = titleText;
+
+        const desc = document.createElement('p');
+        desc.className = 'state-desc';
+        desc.textContent = descText;
+
+        panel.append(iconWrap, title, desc);
+
+        if (showReset) {
+          const actions = document.createElement('div');
+          actions.className = 'state-actions';
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'btn btn-ghost';
+          clearBtn.textContent = 'Show All Bookmarklets';
+          clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            setFilter('all');
+          });
+          actions.appendChild(clearBtn);
+          panel.appendChild(actions);
+        }
+
+        contentArea.replaceChildren(panel);
+      }
+
+      function updateSidebarStats() {
+        const fileItems = currentItems.filter((item) => item.type === 'file');
+        const newCount = fileItems.filter((item) => isBookmarkNew(item)).length;
+        const openedCount = fileItems.length - newCount;
+
+        statTotal.textContent = String(fileItems.length);
+        statNew.textContent = String(newCount);
+        statNewTile.classList.toggle('has-items', newCount > 0);
+
+        filterAllCount.textContent = String(currentItems.length);
+        filterNewCount.textContent = String(newCount);
+        filterNewCount.classList.toggle('has-new', newCount > 0);
+        filterOpenedCount.textContent = String(openedCount);
+
+        markAllOpenedBtn.classList.toggle('hidden', newCount === 0);
+      }
+
+      function updateStageHeading(query) {
+        if (query) {
+          stageTitle.textContent = `Search results for "${query}"`;
+        } else if (activeFilter === 'new') {
+          stageTitle.textContent = 'New & Unopened';
+        } else if (activeFilter === 'opened') {
+          stageTitle.textContent = 'Opened Bookmarklets';
+        } else {
+          stageTitle.textContent = currentPath ? currentPath : 'All Bookmarklets';
+        }
       }
 
       function renderDirectoryList() {
-        const query = searchInput.value.trim().toLowerCase();
-        const filtered = query
-          ? currentItems.filter((item) => item.name.toLowerCase().includes(query))
-          : currentItems;
+        updateSidebarStats();
+
+        const query = searchInput.value.trim();
+        const lowerQuery = query.toLowerCase();
+        updateStageHeading(query);
+
+        let filtered = currentItems.filter((item) => {
+          if (lowerQuery && !item.name.toLowerCase().includes(lowerQuery)) {
+            return false;
+          }
+          if (activeFilter === 'new') {
+            return item.type === 'file' && isBookmarkNew(item);
+          }
+          if (activeFilter === 'opened') {
+            return item.type === 'file' && !isBookmarkNew(item);
+          }
+          return true;
+        });
+
+        filtered = filtered.slice().sort((a, b) => {
+          if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+          if (activeSort === 'new' && a.type === 'file' && b.type === 'file') {
+            const aNew = isBookmarkNew(a) ? 0 : 1;
+            const bNew = isBookmarkNew(b) ? 0 : 1;
+            if (aNew !== bNew) return aNew - bNew;
+          }
+          return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+        });
 
         const totalFiles = currentItems.filter((i) => i.type === 'file').length;
         const totalDirs = currentItems.filter((i) => i.type === 'dir').length;
-        if (query) {
+        if (query || activeFilter !== 'all') {
           countPill.textContent = `${filtered.length} of ${currentItems.length} shown`;
         } else if (totalDirs > 0) {
-          countPill.textContent = `${totalFiles} ${totalFiles === 1 ? 'bookmarklet' : 'bookmarklets'}, ${totalDirs} ${totalDirs === 1 ? 'folder' : 'folders'}`;
+          countPill.textContent = `${totalFiles} bookmarklet${totalFiles === 1 ? '' : 's'}, ${totalDirs} folder${totalDirs === 1 ? '' : 's'}`;
         } else {
-          countPill.textContent = `${totalFiles} ${totalFiles === 1 ? 'bookmarklet' : 'bookmarklets'}`;
+          countPill.textContent = `${totalFiles} bookmarklet${totalFiles === 1 ? '' : 's'}`;
         }
 
         if (filtered.length === 0) {
-          const panel = document.createElement('div');
-          panel.className = 'state-panel';
-
-          const iconWrap = document.createElement('div');
-          iconWrap.className = 'state-icon';
-          iconWrap.appendChild(createSvg([
-            ['path', { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' }],
-          ], 22));
-
-          const title = document.createElement('div');
-          title.className = 'state-title';
-          title.textContent = query ? 'No matching files' : 'No bookmarklets found';
-
-          const desc = document.createElement('p');
-          desc.className = 'state-desc';
-          desc.textContent = query
-            ? `No files in this folder match "${searchInput.value.trim()}".`
-            : 'This folder does not contain any bookmarklet files yet.';
-
-          panel.append(iconWrap, title, desc);
-
           if (query) {
-            const actions = document.createElement('div');
-            actions.className = 'state-actions';
-            const clearBtn = document.createElement('button');
-            clearBtn.type = 'button';
-            clearBtn.className = 'btn';
-            clearBtn.textContent = 'Clear filter';
-            clearBtn.addEventListener('click', () => {
-              searchInput.value = '';
-              renderDirectoryList();
-              searchInput.focus();
-            });
-            actions.appendChild(clearBtn);
-            panel.appendChild(actions);
+            renderEmptyState(
+              'No matching bookmarklets',
+              `No files in this directory match "${query}".`,
+              true
+            );
+          } else if (activeFilter === 'new') {
+            renderEmptyState(
+              'All caught up!',
+              'You have opened every bookmarklet in this folder. Newly added bookmarklets will glow green here.',
+              true
+            );
+          } else if (activeFilter === 'opened') {
+            renderEmptyState(
+              'No opened bookmarklets yet',
+              'Click any green bookmarklet to grab its code — it will appear here once opened.',
+              true
+            );
+          } else {
+            renderEmptyState(
+              'No bookmarklets found',
+              'Add files containing raw GitHub URLs to the repository and click Refresh.',
+              false
+            );
           }
-
-          contentArea.replaceChildren(panel);
           return;
         }
 
         const grid = document.createElement('div');
-        grid.className = 'directory-grid';
+        grid.className = activeView === 'list' ? 'directory-grid is-list' : 'directory-grid';
 
         for (const item of filtered) {
           const isDir = item.type === 'dir';
+          const isNew = !isDir && isBookmarkNew(item);
+
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = isDir ? 'item-card is-dir' : 'item-card';
+          btn.className = 'item-card' + (isDir ? ' is-dir' : '') + (isNew ? ' is-new' : '');
 
-          const iconWrap = document.createElement('div');
+          const topRow = document.createElement('div');
+          topRow.className = 'card-top';
+
+          const iconWrap = document.createElement('span');
           iconWrap.className = 'item-icon';
           if (isDir) {
             iconWrap.appendChild(createSvg([
               ['path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }],
-            ], 20));
-          } else {
-            iconWrap.appendChild(createSvg([
-              ['path', { d: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z' }],
             ], 19));
+          } else {
+            iconWrap.appendChild(createSvg(getBookmarkIconPaths(item.name), 19));
           }
+          topRow.appendChild(iconWrap);
+
+          if (isNew) {
+            const badges = document.createElement('div');
+            badges.className = 'card-badges';
+            const badge = document.createElement('span');
+            badge.className = 'new-badge';
+            const dot = document.createElement('span');
+            dot.className = 'new-badge-dot';
+            badge.append(dot, document.createTextNode('New'));
+            badges.appendChild(badge);
+            topRow.appendChild(badges);
+          }
+
+          const bottomRow = document.createElement('div');
+          bottomRow.className = 'card-bottom';
 
           const body = document.createElement('div');
           body.className = 'item-body';
@@ -2394,7 +3304,11 @@
 
           const subEl = document.createElement('div');
           subEl.className = 'item-sub';
-          subEl.textContent = isDir ? 'Open folder' : 'Click to get bookmarklet';
+          subEl.textContent = isDir
+            ? 'Open folder'
+            : isNew
+              ? 'New — click to open'
+              : 'Click to get bookmarklet';
 
           body.append(nameEl, subEl);
 
@@ -2404,7 +3318,9 @@
             ['polyline', { points: '9 18 15 12 9 6' }],
           ], 17));
 
-          btn.append(iconWrap, body, chevron);
+          bottomRow.append(body, chevron);
+          btn.append(topRow, bottomRow);
+
           btn.addEventListener('click', () => {
             if (isDir) {
               loadDirectory(item.path);
@@ -2419,17 +3335,46 @@
         contentArea.replaceChildren(grid);
       }
 
+      function setFilter(mode) {
+        activeFilter = mode;
+        const buttons = [
+          [filterAllBtn, 'all'],
+          [filterNewBtn, 'new'],
+          [filterOpenedBtn, 'opened'],
+        ];
+        for (const [el, id] of buttons) {
+          const isActive = id === mode;
+          el.classList.toggle('active', isActive);
+          el.setAttribute('aria-selected', String(isActive));
+        }
+        renderDirectoryList();
+      }
+
+      function setSort(mode) {
+        activeSort = mode;
+        sortNewBtn.classList.toggle('active', mode === 'new');
+        sortAlphaBtn.classList.toggle('active', mode === 'alpha');
+        renderDirectoryList();
+      }
+
+      function setView(mode) {
+        activeView = mode;
+        viewGridBtn.classList.toggle('active', mode === 'grid');
+        viewListBtn.classList.toggle('active', mode === 'list');
+        renderDirectoryList();
+      }
+
       function updateSourceNote() {
         let text = '';
         let warning = false;
 
         if (lastSourceLabel === 'ungh.cc mirror') {
-          text = 'api.github.com is blocked or rate-limited on this network, so the file list came from the ungh.cc mirror. Everything below still works normally.';
+          text = 'api.github.com is blocked or rate-limited on this network, so the file list came from the ungh.cc mirror. Everything works normally.';
         } else if (lastSourceLabel === 'saved list') {
-          text = `GitHub and its mirrors are unreachable from this network, so this is the last file list saved on this device (or, on a first visit, the copy bundled into the page on ${CONFIG.snapshotTaken}). Opening a bookmarklet still loads its HTML from GitHub.`;
+          text = `GitHub and its mirrors are unreachable from this network, so this is the last file list saved on this device (or the bundled copy from ${CONFIG.snapshotTaken}). Opening a bookmarklet still loads its HTML from GitHub.`;
           warning = true;
         } else if (lastSourceLabel === 'cached mirror + saved list') {
-          text = `Live GitHub sources are blocked or rate-limited here and the cached mirror was out of date, so the list was completed from the last list saved on this device and the copy bundled on ${CONFIG.snapshotTaken}.`;
+          text = `Live GitHub sources are blocked or rate-limited here and the cached mirror was out of date, so the list was completed from the saved device list and the copy bundled on ${CONFIG.snapshotTaken}.`;
           warning = true;
         }
 
@@ -2467,7 +3412,11 @@
       }
 
       function isAnyModalOpen() {
-        return modalBackdrop.classList.contains('open') || changelogBackdrop.classList.contains('open');
+        return (
+          modalBackdrop.classList.contains('open') ||
+          changelogBackdrop.classList.contains('open') ||
+          runnerLayer.classList.contains('active')
+        );
       }
 
       function renderChangelogEmptyDescription(dirPath) {
@@ -2568,15 +3517,181 @@
         copyBtnLabel.textContent = 'Copy to Clipboard';
       }
 
+      function setRunNowLoading(isLoading) {
+        runNowBtn.disabled = Boolean(isLoading);
+        runNowPlayIcon.classList.toggle('hidden', Boolean(isLoading));
+        runNowSpinner.classList.toggle('hidden', !isLoading);
+        runNowLabel.textContent = isLoading ? 'Launching...' : 'Run Now';
+      }
+
+      function buildPayloadCandidateUrls(rawUrl) {
+        const urls = [rawUrl];
+        const parts = String(rawUrl || '').split('/');
+        if (parts[2] === 'raw.githubusercontent.com') {
+          const owner = parts[3];
+          const repo = parts[4];
+          let branch = null;
+          let pathStart = 0;
+          if (parts[5] === 'refs' && parts[6] === 'heads') {
+            branch = parts[7];
+            pathStart = 8;
+          } else {
+            branch = parts[5];
+            pathStart = 6;
+          }
+          if (owner && repo && branch) {
+            const relPath = parts.slice(pathStart).join('/');
+            urls.push(`https://ungh.cc/repos/${owner}/${repo}/files/${branch}/${relPath}`);
+            urls.push(`https://raw.githack.com/${owner}/${repo}/${branch}/${relPath}`);
+            urls.push(`https://cdn.jsdelivr.net/gh/${owner}/${repo}@${branch}/${relPath}`);
+          }
+        }
+        return urls;
+      }
+
+      function extractBookmarkletHtml(rawText) {
+        const trimmed = String(rawText || '').trim();
+        let html = trimmed;
+        const lt = String.fromCharCode(60);
+        const gt = String.fromCharCode(62);
+        if (trimmed.charCodeAt(0) !== 60 && trimmed.charCodeAt(1) !== 60) {
+          const headLower = trimmed.slice(0, 2000).toLowerCase();
+          let startIdx = headLower.indexOf(lt + '!doctype');
+          if (startIdx < 0) startIdx = headLower.indexOf(lt + 'html');
+          if (startIdx >= 0) {
+            let endIdx = trimmed.lastIndexOf(lt + '/html' + gt);
+            if (endIdx < 0) endIdx = trimmed.lastIndexOf(lt + '/HTML' + gt);
+            html = endIdx > startIdx ? trimmed.slice(startIdx, endIdx + 7) : trimmed.slice(startIdx);
+          } else {
+            try {
+              const bin = atob(trimmed);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+              }
+              html = new TextDecoder('utf-8').decode(bytes);
+            } catch {
+              // Keep raw text as-is if not valid Base64
+            }
+          }
+        }
+        return html;
+      }
+
+      async function fetchBookmarkletHtml(rawUrl) {
+        const candidates = buildPayloadCandidateUrls(rawUrl);
+        let lastError = null;
+        for (const url of candidates) {
+          try {
+            const res = await fetchWithTimeout(url, { cache: 'no-store' });
+            if (!res.ok) {
+              lastError = new Error(`HTTP ${res.status}`);
+              continue;
+            }
+            const text = await res.text();
+            return extractBookmarkletHtml(text);
+          } catch (err) {
+            lastError = err;
+          }
+        }
+        throw lastError || new Error('Could not load bookmarklet HTML from GitHub or fallback mirrors.');
+      }
+
+      function cleanupRunnerFrame() {
+        runnerFrameHost.replaceChildren();
+        if (activeRunnerBlobUrl) {
+          try {
+            URL.revokeObjectURL(activeRunnerBlobUrl);
+          } catch {
+            // Ignore revoke errors
+          }
+          activeRunnerBlobUrl = null;
+        }
+      }
+
+      function exitRunningBookmarklet() {
+        activeRunRequestId++;
+        cleanupRunnerFrame();
+        runnerLayer.classList.remove('active');
+        runnerLayer.setAttribute('aria-hidden', 'true');
+        runnerDock.classList.remove('hidden');
+        if (topbarEl) topbarEl.classList.remove('hidden');
+        if (appShellEl) appShellEl.classList.remove('hidden');
+        document.body.style.overflow = '';
+      }
+
+      async function runActiveBookmarkletNow() {
+        if (!activeRawUrl || runNowBtn.disabled) return;
+        const targetRawUrl = activeRawUrl;
+        const targetName = activeItem ? activeItem.name : 'bookmarklet';
+        const runId = ++activeRunRequestId;
+
+        setRunNowLoading(true);
+
+        try {
+          const html = await fetchBookmarkletHtml(targetRawUrl);
+          if (runId !== activeRunRequestId) return;
+
+          // Close modal & hide directory completely
+          closeModal();
+          if (changelogBackdrop.classList.contains('open')) {
+            closeChangelogModal();
+          }
+          if (topbarEl) topbarEl.classList.add('hidden');
+          if (appShellEl) appShellEl.classList.add('hidden');
+          document.body.style.overflow = 'hidden';
+
+          cleanupRunnerFrame();
+          runnerDock.classList.remove('hidden');
+          runnerLayer.classList.add('active');
+          runnerLayer.setAttribute('aria-hidden', 'false');
+
+          const iframe = document.createElement('iframe');
+          iframe.className = 'runner-frame';
+          iframe.title = targetName;
+          runnerFrameHost.appendChild(iframe);
+
+          try {
+            const doc = iframe.contentWindow.document;
+            doc.open();
+            doc.write(html);
+            doc.close();
+          } catch {
+            const blobUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+            activeRunnerBlobUrl = blobUrl;
+            iframe.src = blobUrl;
+          }
+        } catch (err) {
+          if (runId !== activeRunRequestId) return;
+          const message = err && err.message
+            ? `Could not launch "${targetName}": ${err.message}`
+            : `Could not launch "${targetName}".`;
+          showToast(message);
+        } finally {
+          if (runId === activeRunRequestId) {
+            setRunNowLoading(false);
+          }
+        }
+      }
+
       async function openBookmarkletModal(item, bypassCache = false) {
         activeItem = item;
+        activeRawUrl = '';
+        activeRunRequestId++;
         const requestId = ++activeModalRequestId;
 
         if (!modalBackdrop.classList.contains('open')) {
           lastFocusedElement = document.activeElement;
         }
 
+        // Clear the green "New" highlight as soon as the user opens this bookmarklet
+        if (isBookmarkNew(item)) {
+          markBookmarkOpened(item.path);
+          renderDirectoryList();
+        }
+
         resetCopyButtonState();
+        setRunNowLoading(false);
         modalTitle.textContent = item.name;
         modalRawUrl.classList.add('hidden');
         modalRawUrl.textContent = '';
@@ -2595,6 +3710,7 @@
           const rawUrl = await resolveFileRawUrl(item, bypassCache);
           if (requestId !== activeModalRequestId) return;
 
+          activeRawUrl = rawUrl;
           const bookmarkletCode = buildBookmarkletCode(rawUrl);
 
           codeBox.value = bookmarkletCode;
@@ -2608,7 +3724,7 @@
 
           modalLoading.classList.add('hidden');
           modalContent.classList.remove('hidden');
-          copyBtn.focus();
+          runNowBtn.focus();
         } catch (err) {
           if (requestId !== activeModalRequestId) return;
           modalLoading.classList.add('hidden');
@@ -2621,10 +3737,15 @@
 
       function closeModal() {
         activeModalRequestId++;
+        activeRunRequestId++;
         activeItem = null;
+        activeRawUrl = '';
+        setRunNowLoading(false);
         modalBackdrop.classList.remove('open');
         modalBackdrop.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
+        if (!changelogBackdrop.classList.contains('open') && !runnerLayer.classList.contains('active')) {
+          document.body.style.overflow = '';
+        }
         resetCopyButtonState();
         if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
           lastFocusedElement.focus();
@@ -2675,6 +3796,16 @@
 
       // Event listeners
       searchInput.addEventListener('input', renderDirectoryList);
+
+      filterAllBtn.addEventListener('click', () => setFilter('all'));
+      filterNewBtn.addEventListener('click', () => setFilter('new'));
+      filterOpenedBtn.addEventListener('click', () => setFilter('opened'));
+      markAllOpenedBtn.addEventListener('click', markAllCurrentBookmarksOpened);
+
+      sortNewBtn.addEventListener('click', () => setSort('new'));
+      sortAlphaBtn.addEventListener('click', () => setSort('alpha'));
+      viewGridBtn.addEventListener('click', () => setView('grid'));
+      viewListBtn.addEventListener('click', () => setView('list'));
 
       changelogBtn.addEventListener('click', () => {
         openChangelogModal(false);
@@ -2730,6 +3861,14 @@
         }
       });
 
+      runNowBtn.addEventListener('click', runActiveBookmarkletNow);
+
+      runnerBackBtn.addEventListener('click', exitRunningBookmarklet);
+
+      runnerHideDockBtn.addEventListener('click', () => {
+        runnerDock.classList.add('hidden');
+      });
+
       copyBtn.addEventListener('click', copyBookmarkletToClipboard);
 
       dragLink.addEventListener('click', (e) => {
@@ -2764,5 +3903,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69c612dd9991484',t:'MTc5NzI0MjYxNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69c612dd9991484',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
