@@ -1035,8 +1035,11 @@
     .card-badges {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 6px;
       flex-shrink: 0;
+      max-width: 72%;
     }
 
     .new-badge {
@@ -1060,6 +1063,26 @@
       border-radius: 50%;
       background: var(--new-green);
       box-shadow: 0 0 7px rgba(52, 211, 153, 0.9);
+    }
+
+    .custom-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 140px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg, rgba(249, 115, 22, 0.2));
+      border: 1px solid var(--badge-border, rgba(251, 146, 60, 0.52));
+      color: var(--badge-color, #fdba74);
+      box-shadow: 0 0 12px var(--badge-glow, rgba(249, 115, 22, 0.16));
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .card-bottom {
@@ -2394,11 +2417,31 @@
       let toastTimer = null;
       let lastFocusedElement = null;
       let lastSourceLabel = '';
+      // Per-device preference for Grouped vs Folders display mode
+      const GROUP_MODE_KEY = 'bm_group_mode_v1';
+
+      function readSavedGroupMode() {
+        try {
+          const saved = localStorage.getItem(GROUP_MODE_KEY);
+          return saved === 'folders' ? 'folders' : 'grouped';
+        } catch {
+          return 'grouped';
+        }
+      }
+
+      function saveGroupMode(mode) {
+        try {
+          localStorage.setItem(GROUP_MODE_KEY, mode === 'folders' ? 'folders' : 'grouped');
+        } catch {
+          // Ignore storage errors in private browsing
+        }
+      }
+
       let activeFilter = 'all';       // 'all' | 'new' | 'opened'
       let activeSort = 'new';         // 'new' | 'alpha'
       let activeView = 'grid';        // 'grid' | 'list'
       let activeCategory = 'all';     // 'all' | <folder name>
-      let activeGroupMode = 'grouped'; // 'grouped' | 'folders'
+      let activeGroupMode = readSavedGroupMode(); // 'grouped' | 'folders'
       let currentCategories = null;   // { found, entries: Map, folderOrder: string[], source }
 
       const directoryCache = new Map();
@@ -3379,6 +3422,120 @@
         return result;
       }
 
+      const BADGE_COLOR_PRESETS = {
+        orange: { color: '#fdba74', bg: 'rgba(249, 115, 22, 0.22)', border: 'rgba(251, 146, 60, 0.56)', glow: 'rgba(249, 115, 22, 0.18)' },
+        red:    { color: '#fca5a5', bg: 'rgba(239, 68, 68, 0.22)',  border: 'rgba(248, 113, 113, 0.56)', glow: 'rgba(239, 68, 68, 0.18)' },
+        gold:   { color: '#fde047', bg: 'rgba(234, 179, 8, 0.20)',  border: 'rgba(250, 204, 21, 0.54)',  glow: 'rgba(234, 179, 8, 0.16)' },
+        purple: { color: '#d8b4fe', bg: 'rgba(139, 92, 246, 0.22)', border: 'rgba(167, 139, 250, 0.54)', glow: 'rgba(139, 92, 246, 0.18)' },
+        cyan:   { color: '#67e8f9', bg: 'rgba(6, 182, 212, 0.20)',  border: 'rgba(34, 211, 238, 0.54)',  glow: 'rgba(6, 182, 212, 0.16)' },
+        blue:   { color: '#93c5fd', bg: 'rgba(59, 130, 246, 0.22)', border: 'rgba(96, 165, 250, 0.54)',  glow: 'rgba(59, 130, 246, 0.16)' },
+        pink:   { color: '#f9a8d4', bg: 'rgba(236, 72, 153, 0.22)', border: 'rgba(244, 114, 182, 0.54)', glow: 'rgba(236, 72, 153, 0.18)' },
+        green:  { color: '#6ee7b7', bg: 'rgba(16, 185, 129, 0.22)', border: 'rgba(52, 211, 153, 0.54)',  glow: 'rgba(16, 185, 129, 0.18)' },
+        slate:  { color: '#cbd5e1', bg: 'rgba(148, 163, 184, 0.16)', border: 'rgba(148, 163, 184, 0.38)', glow: 'rgba(148, 163, 184, 0.10)' },
+      };
+
+      const BADGE_FALLBACK_KEYS = ['orange', 'purple', 'cyan', 'gold', 'pink', 'blue'];
+
+      function resolveNamedBadgeColor(rawColor) {
+        if (!rawColor || typeof rawColor !== 'string') return null;
+        const c = rawColor.trim().toLowerCase();
+        if (!c) return null;
+        if (BADGE_COLOR_PRESETS[c]) return BADGE_COLOR_PRESETS[c];
+        if (c === 'amber' || c === 'yellow') return BADGE_COLOR_PRESETS.gold;
+        if (c === 'violet' || c === 'indigo') return BADGE_COLOR_PRESETS.purple;
+        if (c === 'sky' || c === 'teal') return BADGE_COLOR_PRESETS.cyan;
+        if (c === 'rose' || c === 'magenta') return BADGE_COLOR_PRESETS.pink;
+        if (c === 'emerald') return BADGE_COLOR_PRESETS.green;
+        if (c === 'gray' || c === 'grey') return BADGE_COLOR_PRESETS.slate;
+        const hexMatch = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (hexMatch) {
+          let hex = hexMatch[1];
+          if (hex.length === 3) {
+            hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+          }
+          const r = parseInt(hex.slice(0, 2), 16);
+          const g = parseInt(hex.slice(2, 4), 16);
+          const b = parseInt(hex.slice(4, 6), 16);
+          return {
+            color: `#${hex}`,
+            bg: `rgba(${r}, ${g}, ${b}, 0.20)`,
+            border: `rgba(${r}, ${g}, ${b}, 0.54)`,
+            glow: `rgba(${r}, ${g}, ${b}, 0.16)`,
+          };
+        }
+        return null;
+      }
+
+      function getBadgeStyle(badge) {
+        const explicit = resolveNamedBadgeColor(badge && badge.color);
+        if (explicit) return explicit;
+
+        const lower = String((badge && badge.text) || '').trim().toLowerCase();
+        if (/\b(hot|fire|popular|trending|top|best|featured|hit)\b/.test(lower)) {
+          return BADGE_COLOR_PRESETS.orange;
+        }
+        if (/\b(beta|alpha|wip|test|dev|experimental|soon|preview)\b/.test(lower)) {
+          return BADGE_COLOR_PRESETS.purple;
+        }
+        if (/\b(updated|update|revamp|fixed|v\d+|patch|fresh)\b/.test(lower)) {
+          return BADGE_COLOR_PRESETS.cyan;
+        }
+        if (/\b(classic|pick|gold|star|vip|fav|favorite|staff|pro|legend)\b/.test(lower)) {
+          return BADGE_COLOR_PRESETS.gold;
+        }
+        if (/\b(broken|buggy|slow|laggy|warn|warning|caution|down|fix)\b/.test(lower)) {
+          return BADGE_COLOR_PRESETS.red;
+        }
+        if (/\b(2p|multi|multiplayer|online|co-op|coop|party|live|friends)\b/.test(lower)) {
+          return BADGE_COLOR_PRESETS.pink;
+        }
+
+        let hash = 2166136261;
+        for (let i = 0; i < lower.length; i++) {
+          hash ^= lower.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const presetKey = BADGE_FALLBACK_KEYS[(hash >>> 0) % BADGE_FALLBACK_KEYS.length];
+        return BADGE_COLOR_PRESETS[presetKey];
+      }
+
+      function parseBadgeList(rawBadges, defaultColor) {
+        const result = [];
+        const seen = new Set();
+
+        const pushOne = (text, color) => {
+          const clean = String(text || '').trim().replace(/\s+/g, ' ');
+          if (!clean) return;
+          const key = clean.toLowerCase();
+          if (seen.has(key)) return;
+          seen.add(key);
+          result.push({
+            text: clean,
+            color: typeof color === 'string' && color.trim() ? color.trim() : (defaultColor || ''),
+          });
+        };
+
+        const processItem = (item) => {
+          if (typeof item === 'string') {
+            for (const part of item.split(/[,;]/)) {
+              pushOne(part, defaultColor);
+            }
+          } else if (item && typeof item === 'object') {
+            const label = item.text ?? item.label ?? item.name ?? item.badge ?? '';
+            const color = item.color ?? item.badgeColor ?? item.colour ?? defaultColor;
+            pushOne(label, color);
+          }
+        };
+
+        if (Array.isArray(rawBadges)) {
+          for (const item of rawBadges) processItem(item);
+        } else {
+          processItem(rawBadges);
+        }
+
+        return result;
+      }
+
       function parseCategoriesContent(rawText) {
         const entries = new Map();
         const canonicalByLower = new Map();
@@ -3389,12 +3546,13 @@
           return { found: false, entries, folderOrder };
         }
 
-        const addEntry = (rawName, rawFolders, rawDesc) => {
+        const addEntry = (rawName, rawFolders, rawDesc, rawBadges, rawBadgeColor) => {
           const key = normalizeMetadataKey(rawName);
           if (!key || key.startsWith('_')) return;
           const folders = parseFolderList(rawFolders, canonicalByLower, folderOrder);
           const description = typeof rawDesc === 'string' ? rawDesc.trim() : '';
-          if (folders.length === 0 && !description) return;
+          const badges = parseBadgeList(rawBadges, rawBadgeColor);
+          if (folders.length === 0 && !description && badges.length === 0) return;
 
           const existing = entries.get(key);
           if (existing) {
@@ -3404,21 +3562,27 @@
             if (description && !existing.description) {
               existing.description = description;
             }
+            for (const b of badges) {
+              if (!existing.badges.some((eb) => eb.text.toLowerCase() === b.text.toLowerCase())) {
+                existing.badges.push(b);
+              }
+            }
           } else {
             entries.set(key, {
               name: String(rawName).trim(),
               folders,
               description,
+              badges,
             });
           }
         };
 
         const extractFields = (obj) => {
           if (typeof obj === 'string') {
-            return { folders: obj, description: '' };
+            return { folders: obj, description: '', badges: [], badgeColor: '' };
           }
           if (!obj || typeof obj !== 'object') {
-            return { folders: [], description: '' };
+            return { folders: [], description: '', badges: [], badgeColor: '' };
           }
           const folderRaw =
             obj.folders ??
@@ -3437,7 +3601,14 @@
             obj.about ??
             obj.note ??
             '';
-          return { folders: folderRaw, description: descRaw };
+          const badgeRaw = obj.badges ?? obj.badge ?? obj.flair ?? obj.label ?? [];
+          const badgeColorRaw = obj.badgeColor ?? obj.badge_color ?? obj.badgeColour ?? '';
+          return {
+            folders: folderRaw,
+            description: descRaw,
+            badges: badgeRaw,
+            badgeColor: typeof badgeColorRaw === 'string' ? badgeColorRaw : '',
+          };
         };
 
         // Try JSON first (tolerating trailing commas from manual edits)
@@ -3460,7 +3631,7 @@
                 if (!row || typeof row !== 'object') continue;
                 const name = row.name ?? row.bookmark ?? row.title ?? row.file ?? '';
                 const fields = extractFields(row);
-                addEntry(name, fields.folders, fields.description);
+                addEntry(name, fields.folders, fields.description, fields.badges, fields.badgeColor);
               }
             } else if (typeof parsed === 'object') {
               const container =
@@ -3477,13 +3648,13 @@
                   if (!row || typeof row !== 'object') continue;
                   const name = row.name ?? row.bookmark ?? row.title ?? row.file ?? '';
                   const fields = extractFields(row);
-                  addEntry(name, fields.folders, fields.description);
+                  addEntry(name, fields.folders, fields.description, fields.badges, fields.badgeColor);
                 }
               } else {
                 for (const [name, value] of Object.entries(container)) {
                   if (name.startsWith('_')) continue;
                   const fields = extractFields(value);
-                  addEntry(name, fields.folders, fields.description);
+                  addEntry(name, fields.folders, fields.description, fields.badges, fields.badgeColor);
                 }
               }
             }
@@ -3491,7 +3662,7 @@
           }
         }
 
-        // Plain-text fallback: supports "Name | Folder(s) | Description" and "[Folder]" sections
+        // Plain-text fallback: supports "Name | Folder(s) | Description | Badge(s)" and "[Folder]" sections
         let activeSectionFolder = '';
         for (const rawLine of trimmed.split(/\r?\n/)) {
           const line = rawLine.trim();
@@ -3505,21 +3676,27 @@
 
           if (line.includes('|')) {
             const parts = line.split('|').map((p) => p.trim());
-            if (parts.length >= 3) {
-              addEntry(parts[0], parts[1] || activeSectionFolder, parts.slice(2).join(' | '));
+            if (parts.length >= 4) {
+              addEntry(parts[0], parts[1] || activeSectionFolder, parts[2], parts.slice(3).join(', '), '');
+            } else if (parts.length === 3) {
+              if (activeSectionFolder && !parts[1]) {
+                addEntry(parts[0], activeSectionFolder, parts[2], [], '');
+              } else {
+                addEntry(parts[0], parts[1] || activeSectionFolder, parts[2], [], '');
+              }
             } else if (parts.length === 2) {
               if (activeSectionFolder) {
-                addEntry(parts[0], activeSectionFolder, parts[1]);
+                addEntry(parts[0], activeSectionFolder, parts[1], [], '');
               } else {
-                addEntry(parts[0], parts[1], '');
+                addEntry(parts[0], parts[1], '', [], '');
               }
             }
           } else if (activeSectionFolder) {
             const dashIdx = line.indexOf(' - ');
             if (dashIdx > 0) {
-              addEntry(line.slice(0, dashIdx), activeSectionFolder, line.slice(dashIdx + 3));
+              addEntry(line.slice(0, dashIdx), activeSectionFolder, line.slice(dashIdx + 3), [], '');
             } else {
-              addEntry(line, activeSectionFolder, '');
+              addEntry(line, activeSectionFolder, '', [], '');
             }
           }
         }
@@ -3773,17 +3950,18 @@
 
       function getItemMetadata(item) {
         if (!item || item.type !== 'file' || !currentCategories || !currentCategories.entries) {
-          return { folders: [], description: '' };
+          return { folders: [], description: '', badges: [] };
         }
         const entries = currentCategories.entries;
         const match =
           entries.get(normalizeMetadataKey(item.name)) ||
           entries.get(normalizeMetadataKey(item.path)) ||
           entries.get(normalizeMetadataKey(stripFileExtension(item.name)));
-        if (!match) return { folders: [], description: '' };
+        if (!match) return { folders: [], description: '', badges: [] };
         return {
           folders: match.folders || [],
           description: match.description || '',
+          badges: match.badges || [],
         };
       }
 
@@ -4140,6 +4318,19 @@
         return pill;
       }
 
+      function createCustomBadge(badge) {
+        const el = document.createElement('span');
+        el.className = 'custom-badge';
+        el.textContent = badge.text;
+        el.title = badge.text;
+        const st = getBadgeStyle(badge);
+        el.style.setProperty('--badge-color', st.color);
+        el.style.setProperty('--badge-bg', st.bg);
+        el.style.setProperty('--badge-border', st.border);
+        el.style.setProperty('--badge-glow', st.glow);
+        return el;
+      }
+
       function renderSidebarFolders(folders, totalFileCount) {
         if (!folders || folders.length === 0) {
           foldersRailCard.classList.add('hidden');
@@ -4240,7 +4431,7 @@
       function createItemCard(item, opts = {}) {
         const isDir = item.type === 'dir';
         const isNew = !isDir && isBookmarkNew(item);
-        const meta = isDir ? { folders: [], description: '' } : getItemMetadata(item);
+        const meta = isDir ? { folders: [], description: '', badges: [] } : getItemMetadata(item);
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -4260,7 +4451,7 @@
         }
         topRow.appendChild(iconWrap);
 
-        // Determine tag pills to display on card
+        // Determine tag pills and custom badges to display on card
         let tagsToShow = [];
         if (!isDir && meta.folders.length > 0) {
           if (opts.showFolderTags) {
@@ -4270,11 +4461,16 @@
           }
         }
 
-        if (isNew || tagsToShow.length > 0) {
+        const customBadgesToShow = !isDir && meta.badges ? meta.badges.slice(0, 2) : [];
+
+        if (isNew || tagsToShow.length > 0 || customBadgesToShow.length > 0) {
           const badges = document.createElement('div');
           badges.className = 'card-badges';
           for (const tagName of tagsToShow) {
             badges.appendChild(createTagPill(tagName));
+          }
+          for (const customBadge of customBadgesToShow) {
+            badges.appendChild(createCustomBadge(customBadge));
           }
           if (isNew) {
             const badge = document.createElement('span');
@@ -4435,6 +4631,9 @@
             return true;
           }
           if (meta.folders.some((f) => f.toLowerCase().includes(lowerQuery))) {
+            return true;
+          }
+          if (meta.badges && meta.badges.some((b) => b.text.toLowerCase().includes(lowerQuery))) {
             return true;
           }
           if (meta.folders.length === 0 && hasVirtualFolders && UNCATEGORIZED_FOLDER.toLowerCase().includes(lowerQuery)) {
@@ -4728,10 +4927,18 @@
         renderDirectoryList();
       }
 
+      function syncGroupModeButtons() {
+        const isGrouped = activeGroupMode === 'grouped';
+        modeGroupedBtn.classList.toggle('active', isGrouped);
+        modeFoldersBtn.classList.toggle('active', !isGrouped);
+        modeGroupedBtn.setAttribute('aria-pressed', String(isGrouped));
+        modeFoldersBtn.setAttribute('aria-pressed', String(!isGrouped));
+      }
+
       function setGroupMode(mode) {
         activeGroupMode = mode === 'folders' ? 'folders' : 'grouped';
-        modeGroupedBtn.classList.toggle('active', activeGroupMode === 'grouped');
-        modeFoldersBtn.classList.toggle('active', activeGroupMode === 'folders');
+        saveGroupMode(activeGroupMode);
+        syncGroupModeButtons();
         if (activeCategory !== 'all') {
           activeCategory = 'all';
         }
@@ -5115,9 +5322,12 @@
 
         const meta = getItemMetadata(item);
         modalTags.replaceChildren();
-        if (meta.folders.length > 0) {
+        if (meta.folders.length > 0 || (meta.badges && meta.badges.length > 0)) {
           for (const folderName of meta.folders) {
             modalTags.appendChild(createTagPill(folderName));
+          }
+          for (const customBadge of meta.badges || []) {
+            modalTags.appendChild(createCustomBadge(customBadge));
           }
           modalTags.classList.remove('hidden');
         } else {
@@ -5340,9 +5550,10 @@
         }
       });
 
-      // Initial load
+      // Initial load (apply saved Grouped / Folders preference immediately)
+      syncGroupModeButtons();
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac81902c7fedef',t:'MTc5NzQxMTcxNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac81902c7fedef',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac92a8aca2edef',t:'MTc5NzQxMjQxNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac92a8aca2edef',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
