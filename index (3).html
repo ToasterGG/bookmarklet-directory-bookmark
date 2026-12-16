@@ -556,6 +556,111 @@
       color: var(--new-green-bright);
     }
 
+    /* Sidebar Virtual Folders */
+    .rail-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .rail-section-header .rail-section-label {
+      margin-bottom: 0;
+      padding: 0;
+    }
+
+    .rail-section-count {
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
+    .folder-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .folder-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .folder-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .folder-btn.active {
+      background: var(--surface-active);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .folder-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .folder-btn-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-icon-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: var(--folder-soft, rgba(96, 165, 250, 0.14));
+      color: var(--folder-color, var(--dir-blue));
+    }
+
+    .folder-btn-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .folder-new-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--new-green);
+      box-shadow: 0 0 7px rgba(52, 211, 153, 0.85);
+      flex-shrink: 0;
+    }
+
     /* Bold Google.com Requirement Card */
     .google-note {
       display: flex;
@@ -994,6 +1099,177 @@
       color: #a7f3d0;
     }
 
+    .item-desc {
+      font-size: 0.8rem;
+      line-height: 1.42;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .item-card.is-new .item-desc {
+      color: #bbf7d0;
+    }
+
+    .directory-grid.is-list .item-desc {
+      -webkit-line-clamp: 1;
+      margin-top: 2px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 150px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--folder-soft, rgba(96, 165, 250, 0.14));
+      border: 1px solid var(--folder-border, rgba(96, 165, 250, 0.34));
+      color: var(--folder-color, var(--dir-blue));
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Virtual Folder Sections (Grouped mode) */
+    .folder-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .folder-section {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .folder-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      background: linear-gradient(90deg, rgba(18, 26, 45, 0.92), rgba(13, 19, 34, 0.65));
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--folder-color, var(--dir-blue));
+      border-radius: var(--radius-sm);
+    }
+
+    .folder-section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .folder-section-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--folder-soft, rgba(96, 165, 250, 0.14));
+      border: 1px solid var(--folder-border, rgba(96, 165, 250, 0.34));
+      color: var(--folder-color, var(--dir-blue));
+    }
+
+    .folder-section-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .folder-section-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(7, 11, 20, 0.6);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .folder-section-new-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid var(--new-green-border);
+      color: var(--new-green-bright);
+    }
+
+    .folder-open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 5px 9px;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .folder-open-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* Virtual Folder Cards (Folders mode) */
+    .item-card.is-category {
+      background: linear-gradient(150deg, var(--folder-soft, rgba(96, 165, 250, 0.12)) 0%, rgba(18, 26, 45, 0.94) 55%, rgba(13, 19, 34, 0.97) 100%);
+      border-color: var(--folder-border, rgba(96, 165, 250, 0.34));
+    }
+
+    .item-card.is-category:hover {
+      border-color: var(--folder-color, var(--dir-blue));
+    }
+
+    .item-card.is-category .item-icon {
+      background: var(--folder-soft, rgba(96, 165, 250, 0.16));
+      border-color: var(--folder-border, rgba(96, 165, 250, 0.34));
+      color: var(--folder-color, var(--dir-blue));
+    }
+
+    .item-card.is-category:hover .item-icon {
+      background: var(--folder-soft, rgba(96, 165, 250, 0.24));
+      border-color: var(--folder-color, var(--dir-blue));
+    }
+
+    .folder-preview-list {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .item-chevron {
       color: var(--text-muted);
       flex-shrink: 0;
@@ -1167,6 +1443,21 @@
       font-weight: 700;
       color: var(--text);
       word-break: break-word;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .modal-desc {
+      margin-top: 7px;
+      font-size: 0.87rem;
+      line-height: 1.48;
+      color: var(--text-secondary);
     }
 
     .modal-raw-url {
@@ -1434,13 +1725,15 @@
         gap: 12px;
       }
 
-      .filter-nav {
+      .filter-nav,
+      .folder-nav {
         flex-direction: row;
         flex-wrap: wrap;
         gap: 6px;
       }
 
-      .filter-btn {
+      .filter-btn,
+      .folder-btn {
         width: auto;
         flex: 1 1 auto;
         padding: 8px 12px;
@@ -1587,6 +1880,14 @@
         </button>
       </div>
 
+      <div id="foldersRailCard" class="rail-card hidden">
+        <div class="rail-section-header">
+          <div class="rail-section-label">Folders</div>
+          <span id="foldersTotalBadge" class="rail-section-count">0</span>
+        </div>
+        <div id="folderNav" class="folder-nav" role="navigation" aria-label="Bookmarklet folders and categories"></div>
+      </div>
+
       <div class="google-note" role="note">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
@@ -1620,11 +1921,16 @@
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="Search bookmarklets..."
+            placeholder="Search bookmarklets, folders, or descriptions..."
             autocomplete="off"
-            aria-label="Filter bookmarklets by name"
+            aria-label="Filter bookmarklets by name, folder, or description"
           >
           <span class="search-kbd" aria-hidden="true">/</span>
+        </div>
+
+        <div id="groupModeControl" class="control-group hidden" role="group" aria-label="Folder display mode">
+          <button id="modeGroupedBtn" class="seg-btn active" type="button" title="Show bookmarklets grouped under folder headers">Grouped</button>
+          <button id="modeFoldersBtn" class="seg-btn" type="button" title="Browse clickable folder cards">Folders</button>
         </div>
 
         <div class="control-group" role="group" aria-label="Sort order">
@@ -1671,6 +1977,8 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 id="modalTitle" class="modal-title">Bookmarklet</h2>
+          <div id="modalTags" class="modal-tags hidden"></div>
+          <p id="modalDesc" class="modal-desc hidden"></p>
           <a id="modalRawUrl" class="modal-raw-url hidden" href="#" target="_blank" rel="noopener noreferrer"></a>
         </div>
         <button id="modalCloseBtn" class="modal-close" type="button" aria-label="Close modal">
@@ -2034,6 +2342,11 @@
           'changelog',
           'changelog.md',
           'changelog.txt',
+          'categories.json',
+          'categories',
+          'categories.txt',
+          'metadata.json',
+          'bookmarks.json',
         ]),
         snapshotTaken: '10 Dec 2026',
         snapshot: [
@@ -2076,18 +2389,24 @@
       let activeRunnerBlobUrl = null;
       let activeChangelogRequestId = 0;
       let activeChangelogCheckId = 0;
+      let activeCategoriesRequestId = 0;
       let copyResetTimer = null;
       let toastTimer = null;
       let lastFocusedElement = null;
       let lastSourceLabel = '';
-      let activeFilter = 'all'; // 'all' | 'new' | 'opened'
-      let activeSort = 'new';   // 'new' | 'alpha'
-      let activeView = 'grid';  // 'grid' | 'list'
+      let activeFilter = 'all';       // 'all' | 'new' | 'opened'
+      let activeSort = 'new';         // 'new' | 'alpha'
+      let activeView = 'grid';        // 'grid' | 'list'
+      let activeCategory = 'all';     // 'all' | <folder name>
+      let activeGroupMode = 'grouped'; // 'grouped' | 'folders'
+      let currentCategories = null;   // { found, entries: Map, folderOrder: string[], source }
 
       const directoryCache = new Map();
       const resolvedUrlCache = new Map();
       const changelogEntryByDir = new Map();
       const changelogCache = new Map();
+      const categoriesEntryByDir = new Map();
+      const categoriesCache = new Map();
 
       // Per-device opened-bookmark tracking (new / unopened bookmarks get green highlight)
       const OPENED_BOOKMARKS_KEY = 'bm_opened_bookmarks_v1';
@@ -2170,7 +2489,13 @@
       const filterNewCount = document.getElementById('filterNewCount');
       const filterOpenedCount = document.getElementById('filterOpenedCount');
       const markAllOpenedBtn = document.getElementById('markAllOpenedBtn');
+      const foldersRailCard = document.getElementById('foldersRailCard');
+      const foldersTotalBadge = document.getElementById('foldersTotalBadge');
+      const folderNav = document.getElementById('folderNav');
 
+      const groupModeControl = document.getElementById('groupModeControl');
+      const modeGroupedBtn = document.getElementById('modeGroupedBtn');
+      const modeFoldersBtn = document.getElementById('modeFoldersBtn');
       const sortNewBtn = document.getElementById('sortNewBtn');
       const sortAlphaBtn = document.getElementById('sortAlphaBtn');
       const viewGridBtn = document.getElementById('viewGridBtn');
@@ -2178,6 +2503,8 @@
 
       const modalBackdrop = document.getElementById('modalBackdrop');
       const modalTitle = document.getElementById('modalTitle');
+      const modalTags = document.getElementById('modalTags');
+      const modalDesc = document.getElementById('modalDesc');
       const modalRawUrl = document.getElementById('modalRawUrl');
       const modalCloseBtn = document.getElementById('modalCloseBtn');
       const modalLoading = document.getElementById('modalLoading');
@@ -2288,6 +2615,48 @@
 
         if (best || isAuthoritative) {
           changelogEntryByDir.set(clean, best);
+        }
+      }
+
+      const CATEGORIES_CANDIDATE_NAMES = [
+        'categories.json',
+        'Categories',
+        'categories',
+        'Categories.txt',
+        'categories.txt',
+        'metadata.json',
+        'bookmarks.json',
+      ];
+
+      function getCategoriesPriority(name) {
+        if (!name) return -1;
+        const exactIdx = CATEGORIES_CANDIDATE_NAMES.indexOf(name);
+        if (exactIdx >= 0) return exactIdx;
+        const lower = name.toLowerCase();
+        const lowerIdx = CATEGORIES_CANDIDATE_NAMES.findIndex((c) => c.toLowerCase() === lower);
+        return lowerIdx >= 0 ? lowerIdx + 10 : -1;
+      }
+
+      function recordCategoriesEntry(dirPath, rawItems, isAuthoritative) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        let best = null;
+        let bestPriority = Infinity;
+
+        for (const item of rawItems || []) {
+          if (!item || item.type !== 'file' || !item.name) continue;
+          const priority = getCategoriesPriority(item.name);
+          if (priority >= 0 && priority < bestPriority) {
+            bestPriority = priority;
+            best = {
+              name: item.name,
+              path: item.path || (clean ? `${clean}/${item.name}` : item.name),
+              download_url: item.download_url || null,
+            };
+          }
+        }
+
+        if (best || isAuthoritative) {
+          categoriesEntryByDir.set(clean, best);
         }
       }
 
@@ -2434,6 +2803,7 @@
 
         const rawItems = Array.from(children.values());
         recordChangelogEntry(dirPath, rawItems, true);
+        recordCategoriesEntry(dirPath, rawItems, true);
         return sortEntries(rawItems);
       }
 
@@ -2556,6 +2926,7 @@
         });
 
         recordChangelogEntry(dirPath, mapped, false);
+        recordCategoriesEntry(dirPath, mapped, false);
         return sortEntries(mapped);
       }
 
@@ -2598,6 +2969,7 @@
                 throw new Error('Unexpected response from GitHub Contents API.');
               }
               recordChangelogEntry(dirPath, payload, true);
+              recordCategoriesEntry(dirPath, payload, true);
               return sortEntries(payload);
             })(),
           },
@@ -2922,6 +3294,527 @@
         }
       }
 
+      // Categories / Virtual Folders & Descriptions engine
+      const CATEGORIES_LAST_GOOD_KEY = 'bm_categories_last_good_v1';
+      const UNCATEGORIZED_FOLDER = 'Uncategorized';
+
+      const FOLDER_ACCENT_PALETTE = [
+        { color: '#60a5fa', soft: 'rgba(96, 165, 250, 0.14)', border: 'rgba(96, 165, 250, 0.34)' },
+        { color: '#a78bfa', soft: 'rgba(167, 139, 250, 0.14)', border: 'rgba(167, 139, 250, 0.34)' },
+        { color: '#fbbf24', soft: 'rgba(251, 191, 36, 0.14)', border: 'rgba(251, 191, 36, 0.34)' },
+        { color: '#22d3ee', soft: 'rgba(34, 211, 238, 0.14)', border: 'rgba(34, 211, 238, 0.34)' },
+        { color: '#fb7185', soft: 'rgba(251, 113, 133, 0.14)', border: 'rgba(251, 113, 133, 0.34)' },
+        { color: '#fb923c', soft: 'rgba(251, 146, 60, 0.14)', border: 'rgba(251, 146, 60, 0.34)' },
+        { color: '#818cf8', soft: 'rgba(129, 140, 248, 0.14)', border: 'rgba(129, 140, 248, 0.34)' },
+        { color: '#f472b6', soft: 'rgba(244, 114, 182, 0.14)', border: 'rgba(244, 114, 182, 0.34)' },
+      ];
+
+      const UNCATEGORIZED_ACCENT = {
+        color: '#94a3b8',
+        soft: 'rgba(148, 163, 184, 0.12)',
+        border: 'rgba(148, 163, 184, 0.28)',
+      };
+
+      function getFolderAccent(folderName) {
+        if (!folderName || folderName === UNCATEGORIZED_FOLDER) {
+          return UNCATEGORIZED_ACCENT;
+        }
+        const key = String(folderName).trim().toLowerCase();
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+          hash ^= key.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return FOLDER_ACCENT_PALETTE[(hash >>> 0) % FOLDER_ACCENT_PALETTE.length];
+      }
+
+      function applyFolderAccentVars(el, folderName) {
+        const accent = getFolderAccent(folderName);
+        el.style.setProperty('--folder-color', accent.color);
+        el.style.setProperty('--folder-soft', accent.soft);
+        el.style.setProperty('--folder-border', accent.border);
+      }
+
+      function normalizeMetadataKey(name) {
+        return String(name || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, ' ');
+      }
+
+      function stripFileExtension(name) {
+        return String(name || '').replace(/\.[^./\\]+$/, '');
+      }
+
+      function parseFolderList(rawValue, canonicalByLower, folderOrder) {
+        const rawList = [];
+        if (Array.isArray(rawValue)) {
+          for (const v of rawValue) {
+            if (typeof v === 'string') rawList.push(v);
+          }
+        } else if (typeof rawValue === 'string') {
+          for (const part of rawValue.split(/[,;]/)) {
+            rawList.push(part);
+          }
+        }
+
+        const result = [];
+        const seen = new Set();
+        for (const entry of rawList) {
+          const clean = String(entry || '').trim().replace(/\s+/g, ' ');
+          if (!clean) continue;
+          const lower = clean.toLowerCase();
+          const canonical = canonicalByLower.get(lower) || clean;
+          if (!canonicalByLower.has(lower)) {
+            canonicalByLower.set(lower, canonical);
+            folderOrder.push(canonical);
+          }
+          if (!seen.has(lower)) {
+            seen.add(lower);
+            result.push(canonical);
+          }
+        }
+        return result;
+      }
+
+      function parseCategoriesContent(rawText) {
+        const entries = new Map();
+        const canonicalByLower = new Map();
+        const folderOrder = [];
+
+        const trimmed = String(rawText || '').trim();
+        if (!trimmed) {
+          return { found: false, entries, folderOrder };
+        }
+
+        const addEntry = (rawName, rawFolders, rawDesc) => {
+          const key = normalizeMetadataKey(rawName);
+          if (!key || key.startsWith('_')) return;
+          const folders = parseFolderList(rawFolders, canonicalByLower, folderOrder);
+          const description = typeof rawDesc === 'string' ? rawDesc.trim() : '';
+          if (folders.length === 0 && !description) return;
+
+          const existing = entries.get(key);
+          if (existing) {
+            for (const f of folders) {
+              if (!existing.folders.includes(f)) existing.folders.push(f);
+            }
+            if (description && !existing.description) {
+              existing.description = description;
+            }
+          } else {
+            entries.set(key, {
+              name: String(rawName).trim(),
+              folders,
+              description,
+            });
+          }
+        };
+
+        const extractFields = (obj) => {
+          if (typeof obj === 'string') {
+            return { folders: obj, description: '' };
+          }
+          if (!obj || typeof obj !== 'object') {
+            return { folders: [], description: '' };
+          }
+          const folderRaw =
+            obj.folders ??
+            obj.folder ??
+            obj.categories ??
+            obj.category ??
+            obj.groups ??
+            obj.group ??
+            obj.tags ??
+            obj.tag ??
+            [];
+          const descRaw =
+            obj.description ??
+            obj.desc ??
+            obj.summary ??
+            obj.about ??
+            obj.note ??
+            '';
+          return { folders: folderRaw, description: descRaw };
+        };
+
+        // Try JSON first (tolerating trailing commas from manual edits)
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          let parsed = null;
+          try {
+            parsed = JSON.parse(trimmed);
+          } catch {
+            try {
+              const relaxed = trimmed.replace(/,\s*([}\]])/g, '$1');
+              parsed = JSON.parse(relaxed);
+            } catch {
+              parsed = null;
+            }
+          }
+
+          if (parsed !== null) {
+            if (Array.isArray(parsed)) {
+              for (const row of parsed) {
+                if (!row || typeof row !== 'object') continue;
+                const name = row.name ?? row.bookmark ?? row.title ?? row.file ?? '';
+                const fields = extractFields(row);
+                addEntry(name, fields.folders, fields.description);
+              }
+            } else if (typeof parsed === 'object') {
+              const container =
+                Array.isArray(parsed.items)
+                  ? parsed.items
+                  : Array.isArray(parsed.bookmarks)
+                    ? parsed.bookmarks
+                    : parsed.bookmarks && typeof parsed.bookmarks === 'object'
+                      ? parsed.bookmarks
+                      : parsed;
+
+              if (Array.isArray(container)) {
+                for (const row of container) {
+                  if (!row || typeof row !== 'object') continue;
+                  const name = row.name ?? row.bookmark ?? row.title ?? row.file ?? '';
+                  const fields = extractFields(row);
+                  addEntry(name, fields.folders, fields.description);
+                }
+              } else {
+                for (const [name, value] of Object.entries(container)) {
+                  if (name.startsWith('_')) continue;
+                  const fields = extractFields(value);
+                  addEntry(name, fields.folders, fields.description);
+                }
+              }
+            }
+            return { found: entries.size > 0, entries, folderOrder };
+          }
+        }
+
+        // Plain-text fallback: supports "Name | Folder(s) | Description" and "[Folder]" sections
+        let activeSectionFolder = '';
+        for (const rawLine of trimmed.split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+
+          const sectionMatch = line.match(/^\[([^\]]+)\]$/);
+          if (sectionMatch) {
+            activeSectionFolder = sectionMatch[1].trim();
+            continue;
+          }
+
+          if (line.includes('|')) {
+            const parts = line.split('|').map((p) => p.trim());
+            if (parts.length >= 3) {
+              addEntry(parts[0], parts[1] || activeSectionFolder, parts.slice(2).join(' | '));
+            } else if (parts.length === 2) {
+              if (activeSectionFolder) {
+                addEntry(parts[0], activeSectionFolder, parts[1]);
+              } else {
+                addEntry(parts[0], parts[1], '');
+              }
+            }
+          } else if (activeSectionFolder) {
+            const dashIdx = line.indexOf(' - ');
+            if (dashIdx > 0) {
+              addEntry(line.slice(0, dashIdx), activeSectionFolder, line.slice(dashIdx + 3));
+            } else {
+              addEntry(line, activeSectionFolder, '');
+            }
+          }
+        }
+
+        return { found: entries.size > 0, entries, folderOrder };
+      }
+
+      function readLastGoodCategories(dirPath) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        try {
+          const raw = localStorage.getItem(CATEGORIES_LAST_GOOD_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          const expectedKey = `${CONFIG.owner}/${CONFIG.repo}@${CONFIG.branch}/${clean}`;
+          if (!parsed || parsed.key !== expectedKey || typeof parsed.text !== 'string') {
+            return null;
+          }
+          const result = parseCategoriesContent(parsed.text);
+          return result.found ? Object.assign({}, result, { source: 'saved' }) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function writeLastGoodCategories(dirPath, text) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        try {
+          localStorage.setItem(
+            CATEGORIES_LAST_GOOD_KEY,
+            JSON.stringify({
+              key: `${CONFIG.owner}/${CONFIG.repo}@${CONFIG.branch}/${clean}`,
+              savedAt: Date.now(),
+              text,
+            })
+          );
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
+      async function fetchCategoriesFileCandidate(candidatePath, downloadUrl, bypassCache = false) {
+        const primary = downloadUrl || buildFallbackRawUrl(candidatePath);
+        const ungh = buildUnghFileUrl(candidatePath);
+        const cacheOpt = bypassCache ? 'no-store' : 'default';
+
+        // Race raw.githubusercontent.com and ungh.cc so school networks blocking raw still load fast
+        const fastPair = [primary];
+        if (!fastPair.includes(ungh)) fastPair.push(ungh);
+
+        let saw404 = false;
+        let lastError = null;
+
+        try {
+          const text = await firstSuccess(
+            fastPair.map((url) =>
+              fetchWithTimeout(url, { cache: cacheOpt }).then((res) => {
+                if (res.ok) return res.text();
+                if (res.status === 404) {
+                  saw404 = true;
+                  const err = new Error('HTTP 404');
+                  err.status = 404;
+                  throw err;
+                }
+                const err = new Error(`HTTP ${res.status}`);
+                err.status = res.status;
+                throw err;
+              })
+            )
+          );
+          return { status: 'ok', text };
+        } catch (err) {
+          lastError = err;
+          if (saw404) {
+            return { status: 'not_found' };
+          }
+        }
+
+        // Fall back to fresh raw.githack.com then cdn.jsdelivr.net
+        for (const url of [buildGithackFileUrl(candidatePath), buildJsDelivrFileUrl(candidatePath)]) {
+          try {
+            const res = await fetchWithTimeout(url, { cache: cacheOpt });
+            if (res.ok) {
+              return { status: 'ok', text: await res.text() };
+            }
+            if (res.status === 404) {
+              saw404 = true;
+            } else {
+              lastError = new Error(`HTTP ${res.status}`);
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        if (saw404) return { status: 'not_found' };
+        throw lastError || new Error('Network error while checking categories file.');
+      }
+
+      async function fetchLocalPreviewCategories() {
+        if (!isPreviewOrLocalLocation(window.location)) return null;
+        if (String(window.location.protocol || '').toLowerCase() === 'file:') return null;
+        try {
+          const res = await fetchWithTimeout('./categories.json', { cache: 'no-store' });
+          if (!res.ok) return null;
+          const text = await res.text();
+          const parsed = parseCategoriesContent(text);
+          if (!parsed.found) return null;
+          return Object.assign({}, parsed, { name: 'categories.json', path: 'categories.json', source: 'preview' });
+        } catch {
+          return null;
+        }
+      }
+
+      async function fetchCategoriesForDir(dirPath, bypassCache = false) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        if (!bypassCache && categoriesCache.has(clean)) {
+          return categoriesCache.get(clean);
+        }
+
+        const knownEntry = categoriesEntryByDir.has(clean)
+          ? categoriesEntryByDir.get(clean)
+          : undefined;
+
+        const candidates = [];
+        const seenPaths = new Set();
+        const addCandidate = (name, path, downloadUrl = null) => {
+          if (seenPaths.has(path)) return;
+          seenPaths.add(path);
+          candidates.push({ name, path, downloadUrl });
+        };
+
+        if (knownEntry) {
+          addCandidate(knownEntry.name, knownEntry.path, knownEntry.download_url);
+        } else if (knownEntry === undefined || bypassCache) {
+          for (const name of CATEGORIES_CANDIDATE_NAMES) {
+            const candidatePath = clean ? `${clean}/${name}` : name;
+            addCandidate(name, candidatePath, null);
+          }
+        }
+
+        let sawNotFound = knownEntry === null && !bypassCache;
+        let lastError = null;
+
+        for (const candidate of candidates) {
+          try {
+            const result = await fetchCategoriesFileCandidate(
+              candidate.path,
+              candidate.downloadUrl,
+              bypassCache
+            );
+            if (result.status === 'ok') {
+              const parsed = parseCategoriesContent(result.text);
+              const payload = Object.assign({}, parsed, {
+                name: candidate.name,
+                path: candidate.path,
+                source: 'github',
+              });
+              categoriesEntryByDir.set(clean, {
+                name: candidate.name,
+                path: candidate.path,
+                download_url: candidate.downloadUrl || buildFallbackRawUrl(candidate.path),
+              });
+              if (parsed.found) {
+                writeLastGoodCategories(clean, result.text);
+              }
+              categoriesCache.set(clean, payload);
+              return payload;
+            }
+            if (result.status === 'not_found') {
+              sawNotFound = true;
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        if (!clean) {
+          const localPreview = await fetchLocalPreviewCategories();
+          if (localPreview) {
+            categoriesCache.set(clean, localPreview);
+            return localPreview;
+          }
+        }
+
+        if (sawNotFound) {
+          const empty = { found: false, entries: new Map(), folderOrder: [], source: 'none' };
+          categoriesEntryByDir.set(clean, null);
+          categoriesCache.set(clean, empty);
+          return empty;
+        }
+
+        const saved = readLastGoodCategories(clean);
+        if (saved) {
+          categoriesCache.set(clean, saved);
+          return saved;
+        }
+
+        if (lastError) {
+          return { found: false, entries: new Map(), folderOrder: [], source: 'error' };
+        }
+        return { found: false, entries: new Map(), folderOrder: [], source: 'none' };
+      }
+
+      async function loadCategoriesForDir(dirPath, bypassCache = false) {
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        const requestId = ++activeCategoriesRequestId;
+
+        try {
+          const result = await fetchCategoriesForDir(clean, bypassCache);
+          if (requestId !== activeCategoriesRequestId || clean !== currentPath) return;
+          currentCategories = result && result.found ? result : null;
+          renderDirectoryList();
+        } catch {
+          if (requestId !== activeCategoriesRequestId || clean !== currentPath) return;
+          currentCategories = null;
+          renderDirectoryList();
+        }
+      }
+
+      function getItemMetadata(item) {
+        if (!item || item.type !== 'file' || !currentCategories || !currentCategories.entries) {
+          return { folders: [], description: '' };
+        }
+        const entries = currentCategories.entries;
+        const match =
+          entries.get(normalizeMetadataKey(item.name)) ||
+          entries.get(normalizeMetadataKey(item.path)) ||
+          entries.get(normalizeMetadataKey(stripFileExtension(item.name)));
+        if (!match) return { folders: [], description: '' };
+        return {
+          folders: match.folders || [],
+          description: match.description || '',
+        };
+      }
+
+      function computeVirtualFolders(fileItems) {
+        const folderMap = new Map();
+        const order = [];
+
+        const ensureFolder = (name) => {
+          if (!folderMap.has(name)) {
+            folderMap.set(name, []);
+            order.push(name);
+          }
+          return folderMap.get(name);
+        };
+
+        // Pre-seed order from categories file so user's ordering is preserved
+        if (currentCategories && Array.isArray(currentCategories.folderOrder)) {
+          for (const f of currentCategories.folderOrder) {
+            ensureFolder(f);
+          }
+        }
+
+        const uncategorized = [];
+        let hasAnyTagged = false;
+
+        for (const item of fileItems) {
+          const meta = getItemMetadata(item);
+          if (meta.folders.length > 0) {
+            hasAnyTagged = true;
+            for (const f of meta.folders) {
+              ensureFolder(f).push(item);
+            }
+          } else {
+            uncategorized.push(item);
+          }
+        }
+
+        if (!hasAnyTagged) {
+          return [];
+        }
+
+        const folders = [];
+        for (const name of order) {
+          const items = folderMap.get(name) || [];
+          if (items.length === 0) continue;
+          folders.push({
+            name,
+            items,
+            newCount: items.filter((item) => isBookmarkNew(item)).length,
+            isUncategorized: false,
+          });
+        }
+
+        if (uncategorized.length > 0) {
+          folders.push({
+            name: UNCATEGORIZED_FOLDER,
+            items: uncategorized,
+            newCount: uncategorized.filter((item) => isBookmarkNew(item)).length,
+            isUncategorized: true,
+          });
+        }
+
+        return folders;
+      }
+
       // Inline SVG helpers + contextual bookmarklet icons
       function createSvg(paths, size = 18) {
         const ns = 'http://www.w3.org/2000/svg';
@@ -3024,7 +3917,10 @@
 
       function renderBreadcrumbs() {
         breadcrumbsEl.replaceChildren();
-        if (!currentPath) {
+        const hasRealPath = Boolean(currentPath);
+        const hasVirtualCat = activeCategory !== 'all';
+
+        if (!hasRealPath && !hasVirtualCat) {
           breadcrumbsEl.classList.remove('visible');
           return;
         }
@@ -3034,11 +3930,18 @@
         const rootBtn = document.createElement('button');
         rootBtn.type = 'button';
         rootBtn.className = 'crumb-btn';
-        rootBtn.textContent = 'main';
-        rootBtn.addEventListener('click', () => loadDirectory(''));
+        rootBtn.textContent = hasRealPath ? 'main' : 'All Folders';
+        rootBtn.addEventListener('click', () => {
+          if (hasRealPath) {
+            activeCategory = 'all';
+            loadDirectory('');
+          } else {
+            setCategory('all');
+          }
+        });
         breadcrumbsEl.appendChild(rootBtn);
 
-        const parts = currentPath.split('/').filter(Boolean);
+        const parts = currentPath ? currentPath.split('/').filter(Boolean) : [];
         let acc = '';
         parts.forEach((part, idx) => {
           const sep = document.createElement('span');
@@ -3047,7 +3950,8 @@
           breadcrumbsEl.appendChild(sep);
 
           acc = acc ? `${acc}/${part}` : part;
-          if (idx === parts.length - 1) {
+          const isLastReal = idx === parts.length - 1;
+          if (isLastReal && !hasVirtualCat) {
             const span = document.createElement('span');
             span.className = 'crumb-current';
             span.textContent = part;
@@ -3058,10 +3962,29 @@
             btn.type = 'button';
             btn.className = 'crumb-btn';
             btn.textContent = part;
-            btn.addEventListener('click', () => loadDirectory(targetPath));
+            btn.addEventListener('click', () => {
+              if (isLastReal && hasVirtualCat) {
+                setCategory('all');
+              } else {
+                activeCategory = 'all';
+                loadDirectory(targetPath);
+              }
+            });
             breadcrumbsEl.appendChild(btn);
           }
         });
+
+        if (hasVirtualCat) {
+          const sep = document.createElement('span');
+          sep.className = 'crumb-sep';
+          sep.textContent = '/';
+          breadcrumbsEl.appendChild(sep);
+
+          const catSpan = document.createElement('span');
+          catSpan.className = 'crumb-current';
+          catSpan.textContent = activeCategory;
+          breadcrumbsEl.appendChild(catSpan);
+        }
       }
 
       function renderLoadingSkeleton() {
@@ -3147,6 +4070,7 @@
           clearBtn.textContent = 'Show All Bookmarklets';
           clearBtn.addEventListener('click', () => {
             searchInput.value = '';
+            activeCategory = 'all';
             setFilter('all');
           });
           actions.appendChild(clearBtn);
@@ -3173,39 +4097,281 @@
         markAllOpenedBtn.classList.toggle('hidden', newCount === 0);
       }
 
-      function updateStageHeading(query) {
+      function createTagPill(folderName) {
+        const pill = document.createElement('span');
+        pill.className = 'tag-pill';
+        pill.textContent = folderName;
+        pill.title = folderName;
+        applyFolderAccentVars(pill, folderName);
+        return pill;
+      }
+
+      function renderSidebarFolders(folders, totalFileCount) {
+        if (!folders || folders.length === 0) {
+          foldersRailCard.classList.add('hidden');
+          folderNav.replaceChildren();
+          return;
+        }
+
+        foldersRailCard.classList.remove('hidden');
+        foldersTotalBadge.textContent = String(folders.length);
+        folderNav.replaceChildren();
+
+        const makeFolderButton = (id, label, count, newCount, isAllBtn) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'folder-btn' + (activeCategory === id ? ' active' : '');
+          btn.setAttribute('aria-current', activeCategory === id ? 'page' : 'false');
+
+          const left = document.createElement('span');
+          left.className = 'folder-btn-left';
+
+          const iconWrap = document.createElement('span');
+          iconWrap.className = 'folder-icon-wrap';
+          if (isAllBtn) {
+            iconWrap.style.setProperty('--folder-color', 'var(--accent-hover)');
+            iconWrap.style.setProperty('--folder-soft', 'var(--accent-soft)');
+            iconWrap.appendChild(createSvg([
+              ['polygon', { points: '12 2 2 7 12 12 22 7 12 2' }],
+              ['polyline', { points: '2 17 12 22 22 17' }],
+              ['polyline', { points: '2 12 12 17 22 12' }],
+            ], 13));
+          } else {
+            applyFolderAccentVars(iconWrap, label);
+            iconWrap.appendChild(createSvg([
+              ['path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }],
+            ], 13));
+          }
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'folder-btn-name';
+          nameSpan.textContent = label;
+          nameSpan.title = label;
+
+          left.append(iconWrap, nameSpan);
+
+          const right = document.createElement('span');
+          right.className = 'folder-btn-right';
+
+          if (!isAllBtn && newCount > 0) {
+            const dot = document.createElement('span');
+            dot.className = 'folder-new-dot';
+            dot.title = `${newCount} new`;
+            right.appendChild(dot);
+          }
+
+          const countEl = document.createElement('span');
+          countEl.className = 'filter-count';
+          countEl.textContent = String(count);
+          right.appendChild(countEl);
+
+          btn.append(left, right);
+          btn.addEventListener('click', () => setCategory(id));
+          return btn;
+        };
+
+        folderNav.appendChild(makeFolderButton('all', 'All Folders', totalFileCount, 0, true));
+        for (const folder of folders) {
+          folderNav.appendChild(
+            makeFolderButton(folder.name, folder.name, folder.items.length, folder.newCount, false)
+          );
+        }
+      }
+
+      function updateStageHeading(query, hasVirtualFolders) {
         if (query) {
-          stageTitle.textContent = `Search results for "${query}"`;
+          stageTitle.textContent =
+            activeCategory !== 'all'
+              ? `Search "${query}" in ${activeCategory}`
+              : `Search results for "${query}"`;
+        } else if (activeCategory !== 'all') {
+          if (activeFilter === 'new') {
+            stageTitle.textContent = `${activeCategory} — New`;
+          } else if (activeFilter === 'opened') {
+            stageTitle.textContent = `${activeCategory} — Opened`;
+          } else {
+            stageTitle.textContent = activeCategory;
+          }
         } else if (activeFilter === 'new') {
           stageTitle.textContent = 'New & Unopened';
         } else if (activeFilter === 'opened') {
           stageTitle.textContent = 'Opened Bookmarklets';
+        } else if (hasVirtualFolders && activeGroupMode === 'folders') {
+          stageTitle.textContent = currentPath ? `${currentPath} — Folders` : 'Bookmarklet Folders';
         } else {
           stageTitle.textContent = currentPath ? currentPath : 'All Bookmarklets';
         }
       }
 
-      function renderDirectoryList() {
-        updateSidebarStats();
+      function createItemCard(item, opts = {}) {
+        const isDir = item.type === 'dir';
+        const isNew = !isDir && isBookmarkNew(item);
+        const meta = isDir ? { folders: [], description: '' } : getItemMetadata(item);
 
-        const query = searchInput.value.trim();
-        const lowerQuery = query.toLowerCase();
-        updateStageHeading(query);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'item-card' + (isDir ? ' is-dir' : '') + (isNew ? ' is-new' : '');
 
-        let filtered = currentItems.filter((item) => {
-          if (lowerQuery && !item.name.toLowerCase().includes(lowerQuery)) {
-            return false;
+        const topRow = document.createElement('div');
+        topRow.className = 'card-top';
+
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'item-icon';
+        if (isDir) {
+          iconWrap.appendChild(createSvg([
+            ['path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }],
+          ], 19));
+        } else {
+          iconWrap.appendChild(createSvg(getBookmarkIconPaths(item.name), 19));
+        }
+        topRow.appendChild(iconWrap);
+
+        // Determine tag pills to display on card
+        let tagsToShow = [];
+        if (!isDir && meta.folders.length > 0) {
+          if (opts.showFolderTags) {
+            tagsToShow = meta.folders.slice(0, 1);
+          } else if (opts.currentSectionFolder && meta.folders.length > 1) {
+            tagsToShow = meta.folders.filter((f) => f !== opts.currentSectionFolder).slice(0, 1);
           }
-          if (activeFilter === 'new') {
-            return item.type === 'file' && isBookmarkNew(item);
+        }
+
+        if (isNew || tagsToShow.length > 0) {
+          const badges = document.createElement('div');
+          badges.className = 'card-badges';
+          for (const tagName of tagsToShow) {
+            badges.appendChild(createTagPill(tagName));
           }
-          if (activeFilter === 'opened') {
-            return item.type === 'file' && !isBookmarkNew(item);
+          if (isNew) {
+            const badge = document.createElement('span');
+            badge.className = 'new-badge';
+            const dot = document.createElement('span');
+            dot.className = 'new-badge-dot';
+            badge.append(dot, document.createTextNode('New'));
+            badges.appendChild(badge);
           }
-          return true;
+          topRow.appendChild(badges);
+        }
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'card-bottom';
+
+        const body = document.createElement('div');
+        body.className = 'item-body';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'item-name';
+        nameEl.textContent = item.name;
+        nameEl.title = item.name;
+        body.appendChild(nameEl);
+
+        if (isDir) {
+          const subEl = document.createElement('div');
+          subEl.className = 'item-sub';
+          subEl.textContent = 'Open folder';
+          body.appendChild(subEl);
+        } else if (meta.description) {
+          const descEl = document.createElement('div');
+          descEl.className = 'item-desc';
+          descEl.textContent = meta.description;
+          descEl.title = meta.description;
+          body.appendChild(descEl);
+        } else {
+          const subEl = document.createElement('div');
+          subEl.className = 'item-sub';
+          subEl.textContent = isNew ? 'New — click to open' : 'Click to get bookmarklet';
+          body.appendChild(subEl);
+        }
+
+        const chevron = document.createElement('span');
+        chevron.className = 'item-chevron';
+        chevron.appendChild(createSvg([
+          ['polyline', { points: '9 18 15 12 9 6' }],
+        ], 17));
+
+        bottomRow.append(body, chevron);
+        btn.append(topRow, bottomRow);
+
+        btn.addEventListener('click', () => {
+          if (isDir) {
+            activeCategory = 'all';
+            loadDirectory(item.path);
+          } else {
+            openBookmarkletModal(item);
+          }
         });
 
-        filtered = filtered.slice().sort((a, b) => {
+        return btn;
+      }
+
+      function createVirtualFolderCard(folder, visibleItems) {
+        const newInFolder = visibleItems.filter((item) => isBookmarkNew(item)).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'item-card is-category';
+        applyFolderAccentVars(btn, folder.name);
+
+        const topRow = document.createElement('div');
+        topRow.className = 'card-top';
+
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'item-icon';
+        iconWrap.appendChild(createSvg([
+          ['path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }],
+        ], 19));
+        topRow.appendChild(iconWrap);
+
+        if (newInFolder > 0) {
+          const badges = document.createElement('div');
+          badges.className = 'card-badges';
+          const badge = document.createElement('span');
+          badge.className = 'new-badge';
+          const dot = document.createElement('span');
+          dot.className = 'new-badge-dot';
+          badge.append(dot, document.createTextNode(`${newInFolder} New`));
+          badges.appendChild(badge);
+          topRow.appendChild(badges);
+        }
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'card-bottom';
+
+        const body = document.createElement('div');
+        body.className = 'item-body';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'item-name';
+        nameEl.textContent = folder.name;
+        nameEl.title = folder.name;
+
+        const subEl = document.createElement('div');
+        subEl.className = 'item-sub';
+        subEl.textContent = `${visibleItems.length} bookmarklet${visibleItems.length === 1 ? '' : 's'}`;
+
+        const previewEl = document.createElement('div');
+        previewEl.className = 'folder-preview-list';
+        const previewNames = visibleItems.slice(0, 4).map((i) => i.name).join(', ');
+        previewEl.textContent = visibleItems.length > 4 ? `${previewNames}, ...` : previewNames;
+        previewEl.title = visibleItems.map((i) => i.name).join(', ');
+
+        body.append(nameEl, subEl, previewEl);
+
+        const chevron = document.createElement('span');
+        chevron.className = 'item-chevron';
+        chevron.appendChild(createSvg([
+          ['polyline', { points: '9 18 15 12 9 6' }],
+        ], 17));
+
+        bottomRow.append(body, chevron);
+        btn.append(topRow, bottomRow);
+
+        btn.addEventListener('click', () => setCategory(folder.name));
+        return btn;
+      }
+
+      function sortDisplayItems(items) {
+        return items.slice().sort((a, b) => {
           if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
           if (activeSort === 'new' && a.type === 'file' && b.type === 'file') {
             const aNew = isBookmarkNew(a) ? 0 : 1;
@@ -3214,11 +4380,258 @@
           }
           return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
         });
+      }
 
-        const totalFiles = currentItems.filter((i) => i.type === 'file').length;
-        const totalDirs = currentItems.filter((i) => i.type === 'dir').length;
+      function itemMatchesStatus(item) {
+        if (activeFilter === 'new') {
+          return item.type === 'file' && isBookmarkNew(item);
+        }
+        if (activeFilter === 'opened') {
+          return item.type === 'file' && !isBookmarkNew(item);
+        }
+        return true;
+      }
+
+      function itemMatchesSearch(item, lowerQuery, hasVirtualFolders) {
+        if (!lowerQuery) return true;
+        if (item.name.toLowerCase().includes(lowerQuery)) return true;
+        if (item.type === 'file') {
+          const meta = getItemMetadata(item);
+          if (meta.description && meta.description.toLowerCase().includes(lowerQuery)) {
+            return true;
+          }
+          if (meta.folders.some((f) => f.toLowerCase().includes(lowerQuery))) {
+            return true;
+          }
+          if (meta.folders.length === 0 && hasVirtualFolders && UNCATEGORIZED_FOLDER.toLowerCase().includes(lowerQuery)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function renderDirectoryList() {
+        updateSidebarStats();
+
+        const fileItems = currentItems.filter((item) => item.type === 'file');
+        const dirItems = currentItems.filter((item) => item.type === 'dir');
+        const virtualFolders = computeVirtualFolders(fileItems);
+        const hasVirtualFolders = virtualFolders.length > 0;
+
+        if (activeCategory !== 'all' && !virtualFolders.some((f) => f.name === activeCategory)) {
+          activeCategory = 'all';
+        }
+
+        renderSidebarFolders(virtualFolders, fileItems.length);
+        renderBreadcrumbs();
+        groupModeControl.classList.toggle('hidden', !hasVirtualFolders);
+
+        const query = searchInput.value.trim();
+        const lowerQuery = query.toLowerCase();
+        updateStageHeading(query, hasVirtualFolders);
+
+        // Case 1: Virtual Folders Card Overview ("Folders" mode)
+        if (hasVirtualFolders && activeCategory === 'all' && !query && activeGroupMode === 'folders') {
+          const visibleFolders = virtualFolders
+            .map((folder) => ({
+              folder,
+              items: sortDisplayItems(folder.items.filter(itemMatchesStatus)),
+            }))
+            .filter((entry) => entry.items.length > 0);
+
+          const visibleDirs = activeFilter === 'all' ? dirItems : [];
+          const uniqueShown = new Set();
+          for (const entry of visibleFolders) {
+            for (const it of entry.items) uniqueShown.add(it.path);
+          }
+
+          if (activeFilter !== 'all') {
+            countPill.textContent = `${visibleFolders.length} folder${visibleFolders.length === 1 ? '' : 's'} · ${uniqueShown.size} shown`;
+          } else {
+            countPill.textContent = `${visibleFolders.length} folder${visibleFolders.length === 1 ? '' : 's'} · ${fileItems.length} bookmarklet${fileItems.length === 1 ? '' : 's'}`;
+          }
+
+          if (visibleFolders.length === 0 && visibleDirs.length === 0) {
+            if (activeFilter === 'new') {
+              renderEmptyState(
+                'All caught up!',
+                'You have opened every bookmarklet in this directory. Newly added bookmarklets will glow green here.',
+                true
+              );
+            } else {
+              renderEmptyState(
+                'No opened bookmarklets yet',
+                'Click any green bookmarklet to grab its code — it will appear here once opened.',
+                true
+              );
+            }
+            return;
+          }
+
+          const grid = document.createElement('div');
+          grid.className = activeView === 'list' ? 'directory-grid is-list' : 'directory-grid';
+
+          for (const dirItem of visibleDirs) {
+            grid.appendChild(createItemCard(dirItem));
+          }
+          for (const entry of visibleFolders) {
+            grid.appendChild(createVirtualFolderCard(entry.folder, entry.items));
+          }
+
+          contentArea.replaceChildren(grid);
+          return;
+        }
+
+        // Case 2: Grouped Sections Overview ("Grouped" mode)
+        if (hasVirtualFolders && activeCategory === 'all' && !query && activeGroupMode === 'grouped') {
+          const visibleFolders = virtualFolders
+            .map((folder) => ({
+              folder,
+              items: sortDisplayItems(folder.items.filter(itemMatchesStatus)),
+            }))
+            .filter((entry) => entry.items.length > 0);
+
+          const visibleDirs = activeFilter === 'all' ? dirItems : [];
+          const uniqueShown = new Set();
+          for (const entry of visibleFolders) {
+            for (const it of entry.items) uniqueShown.add(it.path);
+          }
+
+          if (activeFilter !== 'all') {
+            countPill.textContent = `${uniqueShown.size} of ${fileItems.length} shown`;
+          } else {
+            countPill.textContent = `${fileItems.length} bookmarklet${fileItems.length === 1 ? '' : 's'} · ${visibleFolders.length} folder${visibleFolders.length === 1 ? '' : 's'}`;
+          }
+
+          if (visibleFolders.length === 0 && visibleDirs.length === 0) {
+            if (activeFilter === 'new') {
+              renderEmptyState(
+                'All caught up!',
+                'You have opened every bookmarklet in this directory. Newly added bookmarklets will glow green here.',
+                true
+              );
+            } else {
+              renderEmptyState(
+                'No opened bookmarklets yet',
+                'Click any green bookmarklet to grab its code — it will appear here once opened.',
+                true
+              );
+            }
+            return;
+          }
+
+          const sectionsWrap = document.createElement('div');
+          sectionsWrap.className = 'folder-sections';
+
+          if (visibleDirs.length > 0) {
+            const dirSection = document.createElement('section');
+            dirSection.className = 'folder-section';
+
+            const dirHeader = document.createElement('div');
+            dirHeader.className = 'folder-section-header';
+            const titleGroup = document.createElement('div');
+            titleGroup.className = 'folder-section-title-group';
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'folder-section-title';
+            titleEl.textContent = 'Repository Folders';
+            const countEl = document.createElement('span');
+            countEl.className = 'folder-section-count';
+            countEl.textContent = String(visibleDirs.length);
+            titleGroup.append(titleEl, countEl);
+            dirHeader.appendChild(titleGroup);
+
+            const dirGrid = document.createElement('div');
+            dirGrid.className = activeView === 'list' ? 'directory-grid is-list' : 'directory-grid';
+            for (const dirItem of visibleDirs) {
+              dirGrid.appendChild(createItemCard(dirItem));
+            }
+            dirSection.append(dirHeader, dirGrid);
+            sectionsWrap.appendChild(dirSection);
+          }
+
+          for (const entry of visibleFolders) {
+            const { folder, items } = entry;
+            const newInSection = items.filter((i) => isBookmarkNew(i)).length;
+
+            const section = document.createElement('section');
+            section.className = 'folder-section';
+
+            const header = document.createElement('div');
+            header.className = 'folder-section-header';
+            applyFolderAccentVars(header, folder.name);
+
+            const titleGroup = document.createElement('div');
+            titleGroup.className = 'folder-section-title-group';
+
+            const iconBox = document.createElement('span');
+            iconBox.className = 'folder-section-icon';
+            iconBox.appendChild(createSvg([
+              ['path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }],
+            ], 14));
+
+            const titleEl = document.createElement('h3');
+            titleEl.className = 'folder-section-title';
+            titleEl.textContent = folder.name;
+
+            const countEl = document.createElement('span');
+            countEl.className = 'folder-section-count';
+            countEl.textContent = String(items.length);
+
+            titleGroup.append(iconBox, titleEl, countEl);
+
+            if (newInSection > 0) {
+              const newPill = document.createElement('span');
+              newPill.className = 'folder-section-new-pill';
+              const dot = document.createElement('span');
+              dot.className = 'new-badge-dot';
+              newPill.append(dot, document.createTextNode(`${newInSection} new`));
+              titleGroup.appendChild(newPill);
+            }
+
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'folder-open-btn';
+            openBtn.append(
+              document.createTextNode('Open folder'),
+              createSvg([['polyline', { points: '9 18 15 12 9 6' }]], 14)
+            );
+            openBtn.addEventListener('click', () => setCategory(folder.name));
+
+            header.append(titleGroup, openBtn);
+
+            const grid = document.createElement('div');
+            grid.className = activeView === 'list' ? 'directory-grid is-list' : 'directory-grid';
+            for (const item of items) {
+              grid.appendChild(createItemCard(item, { currentSectionFolder: folder.name }));
+            }
+
+            section.append(header, grid);
+            sectionsWrap.appendChild(section);
+          }
+
+          contentArea.replaceChildren(sectionsWrap);
+          return;
+        }
+
+        // Case 3: Inside a specific virtual folder, searching, or flat directory (no categories file)
+        let scopedItems = currentItems;
+        if (activeCategory !== 'all') {
+          const activeFolderObj = virtualFolders.find((f) => f.name === activeCategory);
+          scopedItems = activeFolderObj ? activeFolderObj.items : [];
+        }
+
+        const filtered = sortDisplayItems(
+          scopedItems.filter(
+            (item) => itemMatchesStatus(item) && itemMatchesSearch(item, lowerQuery, hasVirtualFolders)
+          )
+        );
+
+        const totalFiles = fileItems.length;
+        const totalDirs = dirItems.length;
         if (query || activeFilter !== 'all') {
-          countPill.textContent = `${filtered.length} of ${currentItems.length} shown`;
+          countPill.textContent = `${filtered.length} of ${scopedItems.length} shown`;
+        } else if (activeCategory !== 'all') {
+          countPill.textContent = `${filtered.length} bookmarklet${filtered.length === 1 ? '' : 's'}`;
         } else if (totalDirs > 0) {
           countPill.textContent = `${totalFiles} bookmarklet${totalFiles === 1 ? '' : 's'}, ${totalDirs} folder${totalDirs === 1 ? '' : 's'}`;
         } else {
@@ -3229,19 +4642,25 @@
           if (query) {
             renderEmptyState(
               'No matching bookmarklets',
-              `No files in this directory match "${query}".`,
+              activeCategory !== 'all'
+                ? `No bookmarklets in "${activeCategory}" match "${query}".`
+                : `No bookmarklets match "${query}".`,
               true
             );
           } else if (activeFilter === 'new') {
             renderEmptyState(
               'All caught up!',
-              'You have opened every bookmarklet in this folder. Newly added bookmarklets will glow green here.',
+              activeCategory !== 'all'
+                ? `You have opened every bookmarklet in "${activeCategory}".`
+                : 'You have opened every bookmarklet in this folder. Newly added bookmarklets will glow green here.',
               true
             );
           } else if (activeFilter === 'opened') {
             renderEmptyState(
               'No opened bookmarklets yet',
-              'Click any green bookmarklet to grab its code — it will appear here once opened.',
+              activeCategory !== 'all'
+                ? `None of the bookmarklets in "${activeCategory}" have been opened yet.`
+                : 'Click any green bookmarklet to grab its code — it will appear here once opened.',
               true
             );
           } else {
@@ -3257,82 +4676,32 @@
         const grid = document.createElement('div');
         grid.className = activeView === 'list' ? 'directory-grid is-list' : 'directory-grid';
 
+        const showFolderTags = hasVirtualFolders && activeCategory === 'all';
         for (const item of filtered) {
-          const isDir = item.type === 'dir';
-          const isNew = !isDir && isBookmarkNew(item);
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'item-card' + (isDir ? ' is-dir' : '') + (isNew ? ' is-new' : '');
-
-          const topRow = document.createElement('div');
-          topRow.className = 'card-top';
-
-          const iconWrap = document.createElement('span');
-          iconWrap.className = 'item-icon';
-          if (isDir) {
-            iconWrap.appendChild(createSvg([
-              ['path', { d: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' }],
-            ], 19));
-          } else {
-            iconWrap.appendChild(createSvg(getBookmarkIconPaths(item.name), 19));
-          }
-          topRow.appendChild(iconWrap);
-
-          if (isNew) {
-            const badges = document.createElement('div');
-            badges.className = 'card-badges';
-            const badge = document.createElement('span');
-            badge.className = 'new-badge';
-            const dot = document.createElement('span');
-            dot.className = 'new-badge-dot';
-            badge.append(dot, document.createTextNode('New'));
-            badges.appendChild(badge);
-            topRow.appendChild(badges);
-          }
-
-          const bottomRow = document.createElement('div');
-          bottomRow.className = 'card-bottom';
-
-          const body = document.createElement('div');
-          body.className = 'item-body';
-
-          const nameEl = document.createElement('div');
-          nameEl.className = 'item-name';
-          nameEl.textContent = item.name;
-          nameEl.title = item.name;
-
-          const subEl = document.createElement('div');
-          subEl.className = 'item-sub';
-          subEl.textContent = isDir
-            ? 'Open folder'
-            : isNew
-              ? 'New — click to open'
-              : 'Click to get bookmarklet';
-
-          body.append(nameEl, subEl);
-
-          const chevron = document.createElement('span');
-          chevron.className = 'item-chevron';
-          chevron.appendChild(createSvg([
-            ['polyline', { points: '9 18 15 12 9 6' }],
-          ], 17));
-
-          bottomRow.append(body, chevron);
-          btn.append(topRow, bottomRow);
-
-          btn.addEventListener('click', () => {
-            if (isDir) {
-              loadDirectory(item.path);
-            } else {
-              openBookmarkletModal(item);
-            }
-          });
-
-          grid.appendChild(btn);
+          grid.appendChild(
+            createItemCard(item, {
+              showFolderTags,
+              currentSectionFolder: activeCategory !== 'all' ? activeCategory : '',
+            })
+          );
         }
 
         contentArea.replaceChildren(grid);
+      }
+
+      function setCategory(folderName) {
+        activeCategory = folderName || 'all';
+        renderDirectoryList();
+      }
+
+      function setGroupMode(mode) {
+        activeGroupMode = mode === 'folders' ? 'folders' : 'grouped';
+        modeGroupedBtn.classList.toggle('active', activeGroupMode === 'grouped');
+        modeFoldersBtn.classList.toggle('active', activeGroupMode === 'folders');
+        if (activeCategory !== 'all') {
+          activeCategory = 'all';
+        }
+        renderDirectoryList();
       }
 
       function setFilter(mode) {
@@ -3384,7 +4753,12 @@
       }
 
       async function loadDirectory(dirPath = '', bypassCache = false) {
-        currentPath = dirPath;
+        const clean = dirPath ? dirPath.replace(/^\/+|\/+$/g, '') : '';
+        if (clean !== currentPath) {
+          activeCategory = 'all';
+          currentCategories = null;
+        }
+        currentPath = clean;
         renderBreadcrumbs();
         renderLoadingSkeleton();
         refreshBtn.classList.add('spinning');
@@ -3395,11 +4769,22 @@
             resolvedUrlCache.clear();
             changelogCache.clear();
             changelogEntryByDir.clear();
+            categoriesCache.clear();
+            categoriesEntryByDir.clear();
+          } else if (categoriesCache.has(clean)) {
+            const cached = categoriesCache.get(clean);
+            currentCategories = cached && cached.found ? cached : null;
+          } else if (!currentCategories) {
+            const saved = readLastGoodCategories(clean);
+            if (saved && saved.found) {
+              currentCategories = saved;
+            }
           }
-          currentItems = await fetchDirectory(dirPath, bypassCache);
+          currentItems = await fetchDirectory(clean, bypassCache);
           updateSourceNote();
           renderDirectoryList();
-          checkChangelogAvailability(dirPath, bypassCache);
+          loadCategoriesForDir(clean, bypassCache);
+          checkChangelogAvailability(clean, bypassCache);
         } catch (err) {
           const message = err && err.message
             ? err.message
@@ -3693,6 +5078,26 @@
         resetCopyButtonState();
         setRunNowLoading(false);
         modalTitle.textContent = item.name;
+
+        const meta = getItemMetadata(item);
+        modalTags.replaceChildren();
+        if (meta.folders.length > 0) {
+          for (const folderName of meta.folders) {
+            modalTags.appendChild(createTagPill(folderName));
+          }
+          modalTags.classList.remove('hidden');
+        } else {
+          modalTags.classList.add('hidden');
+        }
+
+        if (meta.description) {
+          modalDesc.textContent = meta.description;
+          modalDesc.classList.remove('hidden');
+        } else {
+          modalDesc.textContent = '';
+          modalDesc.classList.add('hidden');
+        }
+
         modalRawUrl.classList.add('hidden');
         modalRawUrl.textContent = '';
         modalRawUrl.removeAttribute('href');
@@ -3802,6 +5207,8 @@
       filterOpenedBtn.addEventListener('click', () => setFilter('opened'));
       markAllOpenedBtn.addEventListener('click', markAllCurrentBookmarksOpened);
 
+      modeGroupedBtn.addEventListener('click', () => setGroupMode('grouped'));
+      modeFoldersBtn.addEventListener('click', () => setGroupMode('folders'));
       sortNewBtn.addEventListener('click', () => setSort('new'));
       sortAlphaBtn.addEventListener('click', () => setSort('alpha'));
       viewGridBtn.addEventListener('click', () => setView('grid'));
@@ -3903,5 +5310,5 @@
       loadDirectory('');
     })();
   </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac70c10c830876',t:'MTc5NzQxMTAyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac70c10c830876',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
