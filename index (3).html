@@ -2802,8 +2802,10 @@
         }
 
         const rawItems = Array.from(children.values());
-        recordChangelogEntry(dirPath, rawItems, true);
-        recordCategoriesEntry(dirPath, rawItems, true);
+        // ungh.cc caches the repo file tree longer than individual files, so never treat
+        // a missing Changelog or categories entry in ungh.cc's tree as authoritative.
+        recordChangelogEntry(dirPath, rawItems, false);
+        recordCategoriesEntry(dirPath, rawItems, false);
         return sortEntries(rawItems);
       }
 
@@ -3567,7 +3569,8 @@
         const fastPair = [primary];
         if (!fastPair.includes(ungh)) fastPair.push(ungh);
 
-        let saw404 = false;
+        let sawRaw404 = false;
+        let sawMirror404 = false;
         let lastError = null;
 
         try {
@@ -3576,7 +3579,11 @@
               fetchWithTimeout(url, { cache: cacheOpt }).then((res) => {
                 if (res.ok) return res.text();
                 if (res.status === 404) {
-                  saw404 = true;
+                  if (url.includes('raw.githubusercontent.com')) {
+                    sawRaw404 = true;
+                  } else {
+                    sawMirror404 = true;
+                  }
                   const err = new Error('HTTP 404');
                   err.status = 404;
                   throw err;
@@ -3590,12 +3597,13 @@
           return { status: 'ok', text };
         } catch (err) {
           lastError = err;
-          if (saw404) {
+          // Only trust an immediate 404 if raw.githubusercontent.com itself confirmed 404
+          if (sawRaw404) {
             return { status: 'not_found' };
           }
         }
 
-        // Fall back to fresh raw.githack.com then cdn.jsdelivr.net
+        // Fall back to fresh raw.githack.com (60s cache) then cdn.jsdelivr.net
         for (const url of [buildGithackFileUrl(candidatePath), buildJsDelivrFileUrl(candidatePath)]) {
           try {
             const res = await fetchWithTimeout(url, { cache: cacheOpt });
@@ -3603,7 +3611,7 @@
               return { status: 'ok', text: await res.text() };
             }
             if (res.status === 404) {
-              saw404 = true;
+              sawMirror404 = true;
             } else {
               lastError = new Error(`HTTP ${res.status}`);
             }
@@ -3612,7 +3620,7 @@
           }
         }
 
-        if (saw404) return { status: 'not_found' };
+        if (sawRaw404 || sawMirror404) return { status: 'not_found' };
         throw lastError || new Error('Network error while checking categories file.');
       }
 
@@ -3641,56 +3649,82 @@
           ? categoriesEntryByDir.get(clean)
           : undefined;
 
-        const candidates = [];
-        const seenPaths = new Set();
-        const addCandidate = (name, path, downloadUrl = null) => {
-          if (seenPaths.has(path)) return;
-          seenPaths.add(path);
-          candidates.push({ name, path, downloadUrl });
-        };
-
-        if (knownEntry) {
-          addCandidate(knownEntry.name, knownEntry.path, knownEntry.download_url);
-        } else if (knownEntry === undefined || bypassCache) {
-          for (const name of CATEGORIES_CANDIDATE_NAMES) {
-            const candidatePath = clean ? `${clean}/${name}` : name;
-            addCandidate(name, candidatePath, null);
+        const acceptCandidateResult = (candidate, text) => {
+          const parsed = parseCategoriesContent(text);
+          const payload = Object.assign({}, parsed, {
+            name: candidate.name,
+            path: candidate.path,
+            source: 'github',
+          });
+          categoriesEntryByDir.set(clean, {
+            name: candidate.name,
+            path: candidate.path,
+            download_url: candidate.downloadUrl || buildFallbackRawUrl(candidate.path),
+          });
+          if (parsed.found) {
+            writeLastGoodCategories(clean, text);
           }
-        }
+          categoriesCache.set(clean, payload);
+          return payload;
+        };
 
         let sawNotFound = knownEntry === null && !bypassCache;
         let lastError = null;
 
-        for (const candidate of candidates) {
+        // Fast path: if live GitHub API already told us the exact file, fetch just that one file
+        if (knownEntry) {
           try {
             const result = await fetchCategoriesFileCandidate(
-              candidate.path,
-              candidate.downloadUrl,
+              knownEntry.path,
+              knownEntry.download_url,
               bypassCache
             );
             if (result.status === 'ok') {
-              const parsed = parseCategoriesContent(result.text);
-              const payload = Object.assign({}, parsed, {
-                name: candidate.name,
-                path: candidate.path,
-                source: 'github',
-              });
-              categoriesEntryByDir.set(clean, {
-                name: candidate.name,
-                path: candidate.path,
-                download_url: candidate.downloadUrl || buildFallbackRawUrl(candidate.path),
-              });
-              if (parsed.found) {
-                writeLastGoodCategories(clean, result.text);
-              }
-              categoriesCache.set(clean, payload);
-              return payload;
+              return acceptCandidateResult(
+                { name: knownEntry.name, path: knownEntry.path, downloadUrl: knownEntry.download_url },
+                result.text
+              );
             }
             if (result.status === 'not_found') {
               sawNotFound = true;
             }
           } catch (err) {
             lastError = err;
+          }
+        }
+
+        // Probe all candidate filenames in parallel and accept the first HTTP 200 immediately
+        // (avoids waiting for missing candidate names to check fallback mirrors on school Wi-Fi)
+        if (knownEntry === undefined || bypassCache) {
+          const probeList = CATEGORIES_CANDIDATE_NAMES.map((name) => ({
+            name,
+            path: clean ? `${clean}/${name}` : name,
+            downloadUrl: null,
+          }));
+
+          try {
+            const winner = await firstSuccess(
+              probeList.map((candidate) =>
+                fetchCategoriesFileCandidate(candidate.path, candidate.downloadUrl, bypassCache).then(
+                  (result) => {
+                    if (result.status === 'ok') {
+                      return { candidate, text: result.text };
+                    }
+                    if (result.status === 'not_found') {
+                      sawNotFound = true;
+                    }
+                    throw new Error('Categories candidate not found');
+                  },
+                  (err) => {
+                    if (!lastError) lastError = err;
+                    throw err;
+                  }
+                )
+              )
+            );
+            return acceptCandidateResult(winner.candidate, winner.text);
+          } catch {
+            // All candidates missed or errored; handled below
           }
         }
 
@@ -5310,5 +5344,5 @@
       loadDirectory('');
     })();
   </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac70c10c830876',t:'MTc5NzQxMTAyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac70c10c830876',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ac81902c7fedef',t:'MTc5NzQxMTcxNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ac81902c7fedef',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
